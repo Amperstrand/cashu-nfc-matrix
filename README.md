@@ -35,8 +35,8 @@ tmux new -d -s matrix-hil 'cd cashu-nfc-matrix && /usr/bin/python3 -m pytest \
   suites/ -v --hil --timeout=600 --timeout-method=signal \
   -m "not soak and not payer" 2>&1 | tee run.log'
 
-# CI: workflow_dispatch on hil-nfc-matrix (stage smoke|full|soak) —
-# self-hosted bench runner (see below). Plain `pytest` touches no hardware.
+# CI workflow hil-nfc-matrix: DISABLED since 2026-12-04 (no self-hosted runner) — run by hand.
+# Plain `pytest` touches no hardware.
 ```
 
 What the results mean:
@@ -47,11 +47,10 @@ What the results mean:
 - Suite discipline: flock before labgrid (in conftest), ACR is read-only
   (payer refuses it), boltcard HCE apps isolated per module and restored.
 
-Bench runner: `ai-legion-bench-matrix` (systemd
-`actions.runner.Amperstrand-cashu-nfc-matrix.*`, user ubuntu,
-`/opt/actions-runner-matrix`, labels `[self-hosted,Linux,X64,bench]`) —
-provisioned 2026-10-21. Workflow pushes need the SSH remote (the host's gh
-OAuth token lacks `workflow` scope).
+Bench runner: **removed** (owner decision, 2026-12-04). `ai-legion-bench-matrix`
+(`/opt/actions-runner-matrix`, labels `[self-hosted,Linux,X64,bench]`) no longer
+exists and `hil-nfc-matrix` is disabled. Bench tests are run by hand. Any CI on our
+hardware must be manually approved AND manually triggered.
 
 ## Layout
 
@@ -64,7 +63,7 @@ OAuth token lacks `workflow` scope).
   NEVER .cashu.exchange), browser-link token server, coordination
   (reuses the AB-BA bench-lock protocol; see bolty-rs
   docs/labgrid-bench-sharing.md)
-- `.github/workflows/` — dispatch-only HIL runner + nightly soak
+- `.github/workflows/` — the HIL workflow (disabled since 2026-12-04; run by hand)
 
 ## Conventions
 

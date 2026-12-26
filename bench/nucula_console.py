@@ -89,13 +89,13 @@ class NuculaConsole:
             chunk = s.read(4096)
             if chunk:
                 buf += chunk
-                if buf.rstrip().endswith(PROMPT.strip()):
+                if PROMPT in buf:  # seen anywhere: async log lines may follow it at once
                     break
             else:
                 time.sleep(0.02)
         self.boot_log = buf
         self.log += buf
-        if not buf.rstrip().endswith(b"nucula>"):
+        if PROMPT not in buf:
             s.close()
             self.ser = None
             raise ConsoleError(
@@ -127,11 +127,16 @@ class NuculaConsole:
             chunk = s.read(4096)
             if chunk:
                 self.log += chunk
-                if self.log[since:].rstrip().endswith(PROMPT.strip()):
+                if PROMPT in self.log[since:]:  # answered, even if log lines trail it
                     return
             else:
                 time.sleep(0.01)
         raise ConsoleError(f"no prompt within {timeout:.0f}s")
+
+    @staticmethod
+    def _answer(raw: bytes) -> bytes:
+        """The command's own output: from the echo up to the prompt that ends it."""
+        return raw.split(PROMPT, 1)[0]
 
     def cmd(self, line: str, timeout: float = 20.0) -> str:
         """Send one command, return its output without the echo, log lines and prompt."""
@@ -141,7 +146,7 @@ class NuculaConsole:
         self.ser.write((line + "\n").encode())
         self.ser.flush()
         self._read_until_prompt(timeout, since)
-        raw = self.log[mark:]
+        raw = self._answer(self.log[mark:])
         out = []
         lines = raw.decode("utf-8", "replace").replace("\r", "").split("\n")
         for ln in lines:
@@ -151,6 +156,14 @@ class NuculaConsole:
                 continue
             out.append(ln)
         return "\n".join(out)
+
+    def send(self, line: str) -> None:
+        """Write one line without waiting for the prompt (for commands that
+        block until an event, e.g. `nfc request` on stock nucula main)."""
+        assert self.ser is not None
+        self.ser.reset_input_buffer()
+        self.ser.write((line + "\n").encode())
+        self.ser.flush()
 
     def watch(self, secs: float, patterns=()) -> list[str]:
         """Read raw console for `secs`; return lines matching any byte pattern."""

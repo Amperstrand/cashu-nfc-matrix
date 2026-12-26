@@ -1,0 +1,16 @@
+saves=0 fails=0 last=FAIL err=0x0 blob=0 proofs_loaded=0 load_fails=0
+nvs entries: used=135 free=4653 total=4788
+no proofs
+no mints configured
+name             prio  stack-min
+console             5       5832
+IDLE                0       1236
+keypad_ui           3       3672
+tiT                18       3060
+wifi_sup            3       3728
+keypad              4       2384
+wifi               23       4672
+esp_timer          22       3704
+sys_evt            20        868
+wifi_drain          4       7888
+Tmr Svc             1       1788

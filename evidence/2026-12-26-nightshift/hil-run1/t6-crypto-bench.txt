@@ -1,0 +1,3 @@
+hash_to_curve x100: 3492 us/op
+blind_message x50: 19873 us/op
+verify_dleq x50: 56767 us/op

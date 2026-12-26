@@ -55,7 +55,7 @@ def test_invoice_claim_and_balance(online_nucula, evidence_dir):
     con = online_nucula
     inv = con.invoice(21)
     out = f"--- invoice 21\n{inv}\n"
-    quote = re.search(r"([0-9a-fA-F]{16,}|[A-Za-z0-9_\-]{20,})", inv.replace(MINT, ""))
+    quote = re.search(r"^quote:\s*(\S+)", inv, re.M)
     assert quote, out
     claim = con.claim(quote.group(1))
     bal = con.balance()

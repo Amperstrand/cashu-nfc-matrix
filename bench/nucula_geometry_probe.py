@@ -153,9 +153,19 @@ def run_probe(secs: float = 60.0, url: str = "https://example.com/?p=nucula-geom
         with NuculaConsole() as con:
             board["status"] = con.status()
             con.cmd("log i", timeout=5)
-            board["present"] = con.cmd(f"nfc url {url}", timeout=10)
+            out = con.cmd(f"nfc url {url}", timeout=10)
+            if "unknown" in out.lower() or "nfc url" in out.lower() and "presenting" not in out:
+                # stock nucula main has no `nfc url`: present a 1-sat NUT-18
+                # request instead (the command may block until paid/timeout,
+                # so it is written without waiting for the prompt)
+                con.send("nfc request 1")
+                out = "presenting NUT-18 request (nfc request 1)"
+            board["present"] = out
             hits = con.watch(secs, ("reader detected", "ndef:", "nfc:"))
-            board["stop"] = con.cmd("nfc stop", timeout=10)
+            try:
+                board["stop"] = con.cmd("nfc stop", timeout=10)
+            except Exception as e:  # noqa: BLE001  (still blocked in the request)
+                board["stop"] = f"nfc stop not answered: {e}"[:200]
     except Exception as e:  # noqa: BLE001
         board["error"] = str(e)[:400]
     if cat:

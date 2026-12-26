@@ -27,6 +27,7 @@ SCRIPT = {
         "presenting URL via NFC (26 bytes, 120s): https://example.com/\n"
     ),
     "nfc stop": "nfc stopped\n",
+    "log i": "log level 'i' set for *\n",
     "selftest": "running self-tests (details logged at info level)...\nI (21213) crypto_test: all crypto tests passed\nself-tests PASSED\n",
 }
 NOISE = b"W (7567) wifi: disconnected, reason: 201\r\n"
@@ -137,3 +138,18 @@ def test_missing_prompt_is_a_console_error_not_a_hang():
         assert "no nucula> prompt" in str(e)
     else:
         raise AssertionError("expected ConsoleError")
+
+
+def test_prompt_followed_by_async_log_in_the_same_chunk_still_answers():
+    """Seen live 2026-12-26: `log i` raised the level and the PN7160 init lines
+    trailed the prompt in one read; waiting for the prompt to be the LAST bytes
+    timed out although the command had answered."""
+    class Trailing(FakeSerial):
+        def write(self, b: bytes) -> int:
+            n = super().write(b)
+            self.out += b"I (2734) main_task: Returned from app_main()\r\nW (9) wifi: x\r\n"
+            return n
+
+    with NuculaConsole(serial_factory=Trailing) as con:
+        assert con.cmd("log i", timeout=3) == "log level 'i' set for *"
+        assert con.cmd("status", timeout=3).startswith("wifi:")

@@ -59,6 +59,8 @@ hardware must be manually approved AND manually triggered.
 - `suites/` — pytest+labgrid stages: T0 place smoke → T1 wallet onboard →
   T2 tap flows both directions vs each nucula place (atom/m5stick/v2) →
   T3 repetition/timing matrix → T4 cross-wallet (future)
+  T6 nucula wallet console (self-tests, crypto cost, geometry verdict) →
+  T7 nucula ↔ bench mint over the console → `docs/NIGHTSHIFT-RUNBOOK.md`
 - `bench/` — mint fixtures (bench micronuts-mint / testnut.cashu.space —
   NEVER .cashu.exchange), browser-link token server, coordination
   (reuses the AB-BA bench-lock protocol; see bolty-rs

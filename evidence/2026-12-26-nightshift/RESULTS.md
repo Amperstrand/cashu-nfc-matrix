@@ -39,3 +39,34 @@ Owner shorthand: "microbits" = micronuts (`docs/DEVICE-MATRIX.md` §Naming note)
 4. `suites/conftest.py:168-173` enables the two boltcard HCE apps unconditionally at teardown; make it restore the state it found.
 5. The nucula CCID reader stack (`nucula-ccid-broker`, `pcscd-lane@nucula`) is stranded on ai-legion while the board's USB is on ai-legion-small: the "phone presents, board reads" cell needs it re-homed (root action, not done).
 6. Wallet enable-state, token hand-off (`:8077` browser-link page) and minibits/eNuts drivers are still missing from this repo (unchanged from the last handoff).
+
+## Host-side cross-wallet matrix against the micronuts mint (added 00:10Z, from the mint worker's report)
+
+Full report with commands and outputs: `mint-interop-report.md`, `mint-interop-appendix.md` (this directory). Mint: `micronuts-audit-adapter` at `main` `cb4c02f`, in-memory, fee 0, `0.0.0.0:3338` on ai-legion-small.
+
+| step | CDK 0.18.9 | cashu-ts 4.7.2 | nutshell 0.20.0 | micronuts side |
+|---|---|---|---|---|
+| keys / info | PASS | PASS | FAIL natively, PASS via shim¹ | PASS |
+| mint | PASS | PASS | FAIL natively (NUT-20), PASS via shim¹ | PASS |
+| receive a micronuts V4 token, send on | PASS | PASS | PASS via shim¹ | — |
+| micronuts receives that wallet's token | PASS V4 + V3 | PASS V4 | PASS V4 + V3 | — |
+| NUT-07 double receive | PASS (`TOKENS_ALREADY_SPENT`) | PASS (SPENT ×3) | PASS | — |
+| NUT-12 DLEQ | valid | valid, not enforced | only with `--dleq` | proofs carry `dleq` |
+| NUT-09 restore | FAIL | FAIL non-empty / PASS empty | FAIL | — |
+| melt without an upstream | 500 | 500 | 500 | — |
+| V3 cashuA consume / produce | PASS / PASS | PASS / no | PASS / PASS | PASS / no |
+
+¹ a test proxy on :3340 that patched `/v1/keys` and stripped the NUT-20 lock; stopped afterwards. `cashu-audit run_matrix.py`: 116 passed, 10 failed, 7 skipped.
+
+**nucula → CDK:** the board's `stickup` token (21 sat) redeemed with `cdk-cli receive` → `Received: 21`, balance 44 → 65, states UNSPENT → SPENT; a second receive → `400 TOKENS_ALREADY_SPENT`. **The nucula wallet and CDK interchange tokens through the micronuts mint in both encodings' common path (V4).**
+
+Defects, all on the micronuts side unless noted (filed as Amperstrand/micronuts#198):
+
+1. `/v1/keys` lacks `active`, `input_fee_ppk`, `final_expiry` (NUT-01) — nutshell fails at key loading.
+2. `/v1/restore` returns `outputs[i]` as a hex string instead of a `BlindedMessage` (NUT-09) — every wallet fails.
+3. A NUT-20 locked quote from nutshell 0.20.0 is refused (`400 QUOTE_SIGNATURE_INVALID`): the two sign different message formats.
+4. Info omits NUT-12 although signatures carry DLEQ; cashu-ts therefore skips verification.
+5. A swap naming an unknown keyset id is signed with the active keyset instead of error 12001; symbolic error codes instead of NUT-00 integers.
+6. Melt without an upstream returns 500 for a valid bolt11; the mint's dummy invoice is not bech32.
+
+Tokens left for the board to `receive` (UNSPENT, 21 sat each, die with the in-memory mint): `/tmp/opencode/nightshift-notes/mint/tokens/FOR-NUCULA-v4.cashu` (V4) and `FOR-NUCULA-v3.cashu` (V3, from CDK `send --v3`).

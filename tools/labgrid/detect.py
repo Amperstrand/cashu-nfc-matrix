@@ -217,8 +217,10 @@ def plan(devices: list[dict], catalogue: dict, *, address: str, relay_port: int,
         for n, dev in enumerate(devs, 1):
             g = f"{row['group']}-{n}" if len(devs) > 1 and n > 1 else row["group"]
             cls, params = _resource(row, dev, n, address, relay_port, serial_relay_port)
-            if cls == "NetworkService" and row.get("relay") == "console" and dev["ttys"]:
-                consoles.append({"group": g, "key": row["key"], "speed": params.get("speed", 115200),
+            if cls == "NetworkService" and row.get("relay") == "console":
+                # the baud is the relay's (report.json -> instance.sh), not an attribute of a NetworkService
+                speed = params.pop("speed", 115200)
+                consoles.append({"group": g, "key": row["key"], "speed": speed,
                                  "port": dev["by_id"][0] if dev["by_id"] else dev["ttys"][0],
                                  "listen_port": params["port"]})
             note = f"{row['key']} ({row['role']}): {_describe(dev)}"

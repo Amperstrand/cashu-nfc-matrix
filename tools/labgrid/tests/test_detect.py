@@ -58,7 +58,7 @@ def test_full_bench(detect, catalogue):
     g = p["groups"]
     assert set(g) == {"nucula-c3", "acr1252", "phone"}
     assert g["nucula-c3"]["NetworkService"] == {
-        "username": "nucula-console", "speed": 115200, "port": 20411, "address": "192.0.2.10"}
+        "username": "nucula-console", "port": 20411, "address": "192.0.2.10"}  # no speed: NetworkService has none
     assert BY_ID in g["nucula-c3"]["_comment"]  # the path the relay opens on the host
     assert p["report"]["consoles"] == [{"group": "nucula-c3", "key": "nucula-c3", "speed": 115200,
                                         "port": BY_ID, "listen_port": 20411}]
@@ -133,7 +133,7 @@ def test_env_yaml_round_trips(detect, catalogue):
     yaml = pytest.importorskip("yaml")
     data = yaml.safe_load(text)
     assert data["nucula-c3"]["NetworkService"] == {
-        "username": "nucula-console", "speed": 115200, "port": 20411, "address": "192.0.2.10"}
+        "username": "nucula-console", "port": 20411, "address": "192.0.2.10"}
     assert data["acr1252"]["NetworkService"]["port"] == 20410
     assert all(not ln or ln.startswith("#") or ln.startswith(" ") or ln.rstrip().endswith(":")
                for ln in text.splitlines()), "a '#' line would be a Jinja statement"

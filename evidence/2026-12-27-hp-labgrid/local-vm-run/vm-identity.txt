@@ -1,0 +1,5 @@
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+6.12.122+deb13-cloud-amd64
+4
+Mem:            3921         418        3326           0         391        3503

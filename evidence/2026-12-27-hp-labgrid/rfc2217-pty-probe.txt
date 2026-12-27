@@ -1,0 +1,20 @@
+# The console over RFC2217 — how far it was proven without the board (2026-12-27)
+# labgrid 26.0 serves a USBSerialPort with exactly this ser2net command line (labgrid/remote/exporter.py):
+#   ser2net -d -n -Y "connection: &con01#  accepter: telnet(rfc2217,mode=server),tcp,<port>"
+#              -Y "  connector: serialdev(nouucplock=true),<tty>,115200n81,local" -Y "  options:" -Y "    max-connections: 10"
+# Stand-in for the nucula tty: a socat PTY pair (no real bench device was touched), a fake nucula on the far end.
+# ser2net 4.6.8 listens; a raw client sends the Telnet negotiation and reads:
+server answered negotiation: fffb03fffd03fffb01fffe01fffd00fffb00fffd2cfffd2cfffc2cfffa2c6b00fff0
+  (IAC DO/WILL COM-PORT-OPTION x2 and a COM_PORT_OPTION NOTIFY_BAUD sub-negotiation: the RFC2217 server is alive)
+# then SET_CONTROL_DTR_OFF (ff fa 2c 0b ff f0):
+no answer to DTR: TimeoutError
+# pyserial's rfc2217 handler (what NuculaConsole opens) waits for exactly that ack at open() and fails:
+ConsoleError: cannot open rfc2217://127.0.0.1:20741: timeout while waiting for option 'control'
+# Reading: a PTY has no termios modem lines, so ser2net cannot report a DTR state — a stand-in limit, most likely,
+# NOT proof that the real nucula tty behaves the same. ai-legion's exporter notes record ser2net opening the real
+# nucula port (chip reset on acquire). TO VERIFY ON THE HP, first thing after the login:
+#   labgrid-client -p nucula-c3 acquire && labgrid-client -p nucula-c3 env   # host + port of the serial
+#   NUCULA_CONSOLE_PORT=rfc2217://<host>:<port> python3 bench/nucula_console.py status
+# If it shows this same timeout on the real tty, the fallback is a plain TCP serial relay for the console
+# exported as a NetworkService (the ACR's shape), pyserial URL socket://host:port — one afternoon.
+# Also found here: pyserial's rfc2217 handler takes no write_timeout (NuculaConsole no longer passes one for URLs).

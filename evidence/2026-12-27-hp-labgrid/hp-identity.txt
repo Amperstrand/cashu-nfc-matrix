@@ -1,0 +1,10 @@
+# HP identity (2026-12-27) — sources: ops state files (private repo) + this host's network view
+host:      hp-tg01-01  (hostname on the payload: tcu-recovery.lan, rDNS from ai-legion-small)
+model:     HP Pavilion Gaming TG01, 10th-gen Intel, RTX 3060, 16 GB RAM, Micron 2210 512G NVMe
+ip:        192.168.13.146 (DHCP on the lab Wi-Fi, wlp59s0, MAC d4:1b:81:4a:4b:9f); 10.99.0.2 only on the USB-Ethernet link to x280
+ssh:       root@192.168.13.146, public-key only (owner keys baked into the verity root); this lane: no login
+os:        Debian 13 trixie signed TCU payload (dm-verity root, RAM /var /tmp), boots from NVMe under SecureBoot=1 with own PK/KEK/db
+           Debian build root /toolchain/vmhost (qemu-system-x86, qemu-utils, ovmf, swtpm, python3); /scratch btrfs; ci-jobvm factory + watcher (lane #290)
+vm mechanism on the box: (a) ci-jobvm job VMs — one per queued GitHub job, isolate by construction (no route to the host) => cannot be labgrid clients;
+           (b) the build root's qemu + this repo's run_cells.sh (one Debian cloud VM, user-mode networking, reaches the host as 10.0.2.2) => the labgrid client VM
+role:      lane #290 (x280) owns boot/disk/factory and may reboot; the labgrid instance is user-level work beside it

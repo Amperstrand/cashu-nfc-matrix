@@ -1,0 +1,6 @@
+targets:
+  phone:
+    resources:
+    - USBDevice:
+        match: ID_VENDOR_ID=04e8 ID_MODEL_ID=6860 ID_SERIAL_SHORT=RF8NB01ZYAH
+

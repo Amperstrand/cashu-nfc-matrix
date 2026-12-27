@@ -25,6 +25,7 @@ LOCK=/tmp/amperstrand-bench.lock
 export PATH=/opt/bench/bin:$PATH
 cd "$REPO_DIR" || exit 2
 mkdir -p "$OUT"
+touch "$OUT/.start"   # results/ of THIS run are the hil-* dirs newer than this
 
 step() { echo "=== [$(date -u +%FT%TZ)] $*"; }
 rc_of() { echo "rc=${PIPESTATUS[0]}" | tee -a "$OUT/verdicts.txt"; }
@@ -63,7 +64,7 @@ tmux new-session -d -s t6 "cd '$REPO_DIR' && python3 -m pytest suites/test_t6_nu
 while [ ! -f "$OUT/cell2-t6.rc" ]; do sleep 3; done
 tail -n 6 "$OUT/cell2-t6.log"
 echo "cell2 rc=$(cat "$OUT/cell2-t6.rc")" | tee -a "$OUT/verdicts.txt"
-cp -a results/hil-* "$OUT/" 2>/dev/null || true
+find results -maxdepth 1 -type d -name 'hil-*' -newer "$OUT/.start" -exec cp -a {} "$OUT/" \; 2>/dev/null || true
 
 step "cell 3: bench/nucula_acr_read.py — the board presents a URL, the ACR reads it"
 python3 bench/nucula_acr_read.py --url "https://example.com/?p=hp-labgrid-$RUN_ID" 2>&1 | tee "$OUT/cell3-acr-read.log"

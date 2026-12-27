@@ -1,0 +1,39 @@
+valid: labgrid's exporter parser accepts every group and resource class
+token:   phone/USBDevice (USBDevice): static presence token — advertised unconditionally, no driver binds to it
+token:   unclaimed-0483-374b/USBDevice (USBDevice): static presence token — advertised unconditionally, no driver binds to it
+token:   unclaimed-076b-3021/USBDevice (USBDevice): static presence token — advertised unconditionally, no driver binds to it
+token:   unclaimed-0bda-4852/USBDevice (USBDevice): static presence token — advertised unconditionally, no driver binds to it
+token:   unclaimed-17ef-c955/USBDevice (USBDevice): static presence token — advertised unconditionally, no driver binds to it
+wrote /tmp/opencode/nightshift/hp/detect-out/env.yaml places.json report.json
+found     s20-fe: SAMSUNG SAMSUNG_Android [04e8:6860 serial RF8NB01ZYAH], USB seat pci-0000:07:00.3-usb-0:2, console by-id /dev/serial/by-id/usb-SAMSUNG_SAMSUNG_Android_RF8NB01ZYAH-if01
+missing   nucula-c3: on the catalogue, not on ai-legion-small's USB (placeholder place)
+missing   acr1252u: on the catalogue, not on ai-legion-small's USB (placeholder place)
+unclaimed Realtek Bluetooth Radio [0bda:4852 serial 00e04c000001], USB seat pci-0000:02:00.0-usb-0:10
+unclaimed OMNIKEY AG Smart Card Reader USB [076b:3021], USB seat pci-0000:02:00.0-usb-0:5
+unclaimed ITE Tech. Inc. ITE Device(8297) [17ef:c955], USB seat pci-0000:02:00.0-usb-0:7
+unclaimed STMicroelectronics STM32 STLink [0483:374b serial 066FFF505567494867224125], USB seat pci-0000:07:00.3-usb-0:1, console by-id /dev/serial/by-id/usb-STMicroelectronics_STM32_STLink_066FFF505567494867224125-if02
+--- env.yaml (generated on ai-legion-small, real sysfs) ---
+phone:
+  ## s20-fe (phone): SAMSUNG SAMSUNG_Android [04e8:6860 serial RF8NB01ZYAH], USB seat pci-0000:07:00.3-usb-0:2, console by-id /dev/serial/by-id/usb-SAMSUNG_SAMSUNG_Android_RF8NB01ZYAH-if01
+  USBDevice:
+    match: 'ID_VENDOR_ID=04e8 ID_MODEL_ID=6860 ID_SERIAL_SHORT=RF8NB01ZYAH'
+
+unclaimed-0483-374b:
+  ## UNCLAIMED STMicroelectronics STM32 STLink [0483:374b serial 066FFF505567494867224125], USB seat pci-0000:07:00.3-usb-0:1, console by-id /dev/serial/by-id/usb-STMicroelectronics_STM32_STLink_066FFF505567494867224125-if02: no row in catalogue.json — visible, not usable (static presence token; no driver binds to it)
+  USBDevice:
+    match: 'ID_VENDOR_ID=0483 ID_MODEL_ID=374b ID_SERIAL_SHORT=066FFF505567494867224125'
+
+unclaimed-076b-3021:
+  ## UNCLAIMED OMNIKEY AG Smart Card Reader USB [076b:3021], USB seat pci-0000:02:00.0-usb-0:5: no row in catalogue.json — visible, not usable (static presence token; no driver binds to it)
+  USBDevice:
+    match: 'ID_VENDOR_ID=076b ID_MODEL_ID=3021'
+
+unclaimed-0bda-4852:
+  ## UNCLAIMED Realtek Bluetooth Radio [0bda:4852 serial 00e04c000001], USB seat pci-0000:02:00.0-usb-0:10: no row in catalogue.json — visible, not usable (static presence token; no driver binds to it)
+  USBDevice:
+    match: 'ID_VENDOR_ID=0bda ID_MODEL_ID=4852 ID_SERIAL_SHORT=00e04c000001'
+
+unclaimed-17ef-c955:
+  ## UNCLAIMED ITE Tech. Inc. ITE Device(8297) [17ef:c955], USB seat pci-0000:02:00.0-usb-0:7: no row in catalogue.json — visible, not usable (static presence token; no driver binds to it)
+  USBDevice:
+    match: 'ID_VENDOR_ID=17ef ID_MODEL_ID=c955'

@@ -53,6 +53,8 @@ class FakeScard:
 
     def SCardTransmit(self, h, proto, apdu):
         self.events.append(("transmit", bytes(apdu).hex()))
+        if bytes(apdu)[1] == 0xB0:  # READ BINARY: the reader fails and hands back junk
+            return 0x80100069, [0xDE] * 64
         return 0, list(b"\x90\x00")
 
     def SCardStatus(self, h):
@@ -117,10 +119,13 @@ def test_a_session_reads_and_refuses(relay_mod, backend_mod, server):
         sc.SCardTransmit(h, proto, [0x00, 0xD6, 0x00, 0x00, 0x02, 0x01, 0xFF])
     with pytest.raises(backend_mod.RelayRefused, match="CLA 0xff"):
         sc.SCardTransmit(h, proto, [0xFF, 0xD0, 0x00, 0x00, 0x01, 0x00])
+    hr, data = sc.SCardTransmit(h, proto, [0x00, 0xB0, 0x00, 0x00, 0x02])  # a failed read
+    assert hr == 0x80100069 and data is None  # carries no junk
     sc.SCardDisconnect(h, 0)
     sc.SCardReleaseContext(ctx)
-    # only the SELECT reached the reader
-    assert [e for e in fake.events if e[0] == "transmit"] == [("transmit", "00a4000c02e103")]
+    # only the two reads reached the reader
+    assert [e for e in fake.events if e[0] == "transmit"] == [
+        ("transmit", "00a4000c02e103"), ("transmit", "00b0000002")]
     assert ("disconnect", 42) in fake.events and ("release", 7) in fake.events
 
 

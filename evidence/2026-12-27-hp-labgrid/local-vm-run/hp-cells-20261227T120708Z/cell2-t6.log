@@ -1,0 +1,149 @@
+EEEEE                                                                    [100%]
+==================================== ERRORS ====================================
+___________________ ERROR at setup of test_console_comes_up ____________________
+
+request = <SubRequest 'evidence_dir' for <Function test_console_comes_up>>
+
+    @pytest.fixture(scope="session")
+    def evidence_dir(request) -> Path:
+        _need_hil(request)
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        d = RESULTS_ROOT / f"hil-{stamp}"
+>       d.mkdir(parents=True, exist_ok=True)
+
+suites/conftest.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/cashu-nfc-matrix/results/hil-20261227-120838')
+mode = 511, parents = True, exist_ok = True
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           PermissionError: [Errno 13] Permission denied: '/opt/cashu-nfc-matrix/results/hil-20261227-120838'
+
+/usr/lib/python3.13/pathlib/_local.py:724: PermissionError
+____________________ ERROR at setup of test_selftests_pass _____________________
+
+request = <SubRequest 'evidence_dir' for <Function test_console_comes_up>>
+
+    @pytest.fixture(scope="session")
+    def evidence_dir(request) -> Path:
+        _need_hil(request)
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        d = RESULTS_ROOT / f"hil-{stamp}"
+>       d.mkdir(parents=True, exist_ok=True)
+
+suites/conftest.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/cashu-nfc-matrix/results/hil-20261227-120838')
+mode = 511, parents = True, exist_ok = True
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           PermissionError: [Errno 13] Permission denied: '/opt/cashu-nfc-matrix/results/hil-20261227-120838'
+
+/usr/lib/python3.13/pathlib/_local.py:724: PermissionError
+______________ ERROR at setup of test_crypto_benchmarks_recorded _______________
+
+request = <SubRequest 'evidence_dir' for <Function test_console_comes_up>>
+
+    @pytest.fixture(scope="session")
+    def evidence_dir(request) -> Path:
+        _need_hil(request)
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        d = RESULTS_ROOT / f"hil-{stamp}"
+>       d.mkdir(parents=True, exist_ok=True)
+
+suites/conftest.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/cashu-nfc-matrix/results/hil-20261227-120838')
+mode = 511, parents = True, exist_ok = True
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           PermissionError: [Errno 13] Permission denied: '/opt/cashu-nfc-matrix/results/hil-20261227-120838'
+
+/usr/lib/python3.13/pathlib/_local.py:724: PermissionError
+________ ERROR at setup of test_wallet_persistence_diagnostics_recorded ________
+
+request = <SubRequest 'evidence_dir' for <Function test_console_comes_up>>
+
+    @pytest.fixture(scope="session")
+    def evidence_dir(request) -> Path:
+        _need_hil(request)
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        d = RESULTS_ROOT / f"hil-{stamp}"
+>       d.mkdir(parents=True, exist_ok=True)
+
+suites/conftest.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/cashu-nfc-matrix/results/hil-20261227-120838')
+mode = 511, parents = True, exist_ok = True
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           PermissionError: [Errno 13] Permission denied: '/opt/cashu-nfc-matrix/results/hil-20261227-120838'
+
+/usr/lib/python3.13/pathlib/_local.py:724: PermissionError
+_______________ ERROR at setup of test_geometry_verdict_recorded _______________
+
+request = <SubRequest 'evidence_dir' for <Function test_console_comes_up>>
+
+    @pytest.fixture(scope="session")
+    def evidence_dir(request) -> Path:
+        _need_hil(request)
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        d = RESULTS_ROOT / f"hil-{stamp}"
+>       d.mkdir(parents=True, exist_ok=True)
+
+suites/conftest.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/opt/cashu-nfc-matrix/results/hil-20261227-120838')
+mode = 511, parents = True, exist_ok = True
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           PermissionError: [Errno 13] Permission denied: '/opt/cashu-nfc-matrix/results/hil-20261227-120838'
+
+/usr/lib/python3.13/pathlib/_local.py:724: PermissionError
+=============================== warnings summary ===============================
+../bench/lib/python3.13/site-packages/_pytest/cacheprovider.py:487
+  /opt/bench/lib/python3.13/site-packages/_pytest/cacheprovider.py:487: PytestCacheWarning: could not create cache path /opt/cashu-nfc-matrix/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/opt/cashu-nfc-matrix/pytest-cache-files-duk3qldm'
+    config.cache.set("cache/nodeids", sorted(str(n) for n in self.cached_nodeids))
+
+../bench/lib/python3.13/site-packages/_pytest/cacheprovider.py:439
+  /opt/bench/lib/python3.13/site-packages/_pytest/cacheprovider.py:439: PytestCacheWarning: could not create cache path /opt/cashu-nfc-matrix/.pytest_cache/v/cache/lastfailed: [Errno 13] Permission denied: '/opt/cashu-nfc-matrix/pytest-cache-files-53l6ss7a'
+    config.cache.set("cache/lastfailed", current_lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR suites/test_t6_nucula_wallet_console.py::test_console_comes_up - Permis...
+ERROR suites/test_t6_nucula_wallet_console.py::test_selftests_pass - Permissi...
+ERROR suites/test_t6_nucula_wallet_console.py::test_crypto_benchmarks_recorded
+ERROR suites/test_t6_nucula_wallet_console.py::test_wallet_persistence_diagnostics_recorded
+ERROR suites/test_t6_nucula_wallet_console.py::test_geometry_verdict_recorded
+2 warnings, 5 errors in 0.09s

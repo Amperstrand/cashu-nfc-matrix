@@ -23,7 +23,7 @@ set -euo pipefail
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
-LG_STATE=${LG_STATE:-/scratch/amperstrand/labgrid}
+HP_LG_STATE=${HP_LG_STATE:-/scratch/amperstrand/labgrid}
 LG_ADDRESS=${LG_ADDRESS:-127.0.0.1}
 LG_BIND=${LG_BIND:-127.0.0.1}
 LG_COORD_PORT=${LG_COORD_PORT:-20408}
@@ -33,7 +33,7 @@ LG_REPO_URL=${LG_REPO_URL:-https://github.com/Amperstrand/cashu-nfc-matrix}
 # acquirer as "<host>/<user>" and splits on "/", so a slash breaks every later
 # client command on that coordinator (found 2026-12-27, tools/labgrid/tests).
 LG_USERNAME=${LG_USERNAME:-cashu-nfc-matrix#309~est=2h~hp-labgrid}
-VM_IMAGE=${VM_IMAGE:-$LG_STATE/images/debian-13-genericcloud-amd64.qcow2}
+VM_IMAGE=${VM_IMAGE:-$HP_LG_STATE/images/debian-13-genericcloud-amd64.qcow2}
 VM_IMAGE_URL=${VM_IMAGE_URL:-https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2}
 VM_SSH_PORT=${VM_SSH_PORT:-2222}
 VM_MEM=${VM_MEM:-4096}
@@ -55,29 +55,32 @@ while [ $# -gt 0 ]; do
     esac
 done
 
+# labgrid-client's own strategy-state variables
+unset LG_STATE LG_INITIAL_STATE
+
 say() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*"; }
 RUN_ID=$(date -u +%Y%m%dT%H%M%SZ)
-RUN=$LG_STATE/runs/$RUN_ID
+RUN=$HP_LG_STATE/runs/$RUN_ID
 VM_OUT=/tmp/hp-cells-$RUN_ID
-mkdir -p "$EVIDENCE" "$RUN" "$LG_STATE/images"
-SSH="ssh -p $VM_SSH_PORT -i $LG_STATE/vm_id_ed25519 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 bench@127.0.0.1"
+mkdir -p "$EVIDENCE" "$RUN" "$HP_LG_STATE/images"
+SSH="ssh -p $VM_SSH_PORT -i $HP_LG_STATE/vm_id_ed25519 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 bench@127.0.0.1"
 
 # ---------------------------------------------------------------- checks
 for t in qemu-system-x86_64 qemu-img ssh; do command -v "$t" >/dev/null || { say "missing $t"; exit 2; }; done
 MKISO=$(command -v xorriso || command -v genisoimage || command -v mkisofs || true)
 [ -n "$MKISO" ] || { say "missing xorriso/genisoimage/mkisofs (the cloud-init seed)"; exit 2; }
-LG="$LG_STATE/venv/bin/labgrid-client -x $LG_BIND:$LG_COORD_PORT"
-[ -x "$LG_STATE/venv/bin/labgrid-client" ] || { say "no venv at $LG_STATE/venv — run tools/labgrid/instance.sh start first"; exit 2; }
-"$LG" places >/dev/null || { say "the labgrid instance at $LG_BIND:$LG_COORD_PORT does not answer"; exit 2; }
+lg() { "$HP_LG_STATE/venv/bin/labgrid-client" -x "$LG_BIND:$LG_COORD_PORT" "$@"; }
+[ -x "$HP_LG_STATE/venv/bin/labgrid-client" ] || { say "no venv at $HP_LG_STATE/venv — run tools/labgrid/instance.sh start first"; exit 2; }
+lg places >/dev/null || { say "the labgrid instance at $LG_BIND:$LG_COORD_PORT does not answer"; exit 2; }
 if [ ! -f "$VM_IMAGE" ]; then
     say "downloading the cloud image to $VM_IMAGE"
     curl -sSL --fail -o "$VM_IMAGE.part" "$VM_IMAGE_URL" && mv "$VM_IMAGE.part" "$VM_IMAGE"
 fi
 sha256sum "$VM_IMAGE" | tee "$EVIDENCE/image.txt"
-if [ ! -f "$LG_STATE/vm_id_ed25519" ]; then
-    ssh-keygen -q -t ed25519 -N '' -C "hp-labgrid-vm" -f "$LG_STATE/vm_id_ed25519"
+if [ ! -f "$HP_LG_STATE/vm_id_ed25519" ]; then
+    ssh-keygen -q -t ed25519 -N '' -C "hp-labgrid-vm" -f "$HP_LG_STATE/vm_id_ed25519"
 fi
-PUB=$(cat "$LG_STATE/vm_id_ed25519.pub")
+PUB=$(cat "$HP_LG_STATE/vm_id_ed25519.pub")
 RUST=""
 [ "$WITH_MICRONUTS" = 1 ] && RUST="curl -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal"
 
@@ -105,6 +108,7 @@ write_files:
       /opt/bench/bin/pip install --quiet labgrid pyserial pytest
       git clone -q -b $LG_REF $LG_REPO_URL /opt/cashu-nfc-matrix
       ${RUST:+$RUST}
+      chown -R bench:bench /opt/bench /opt/cashu-nfc-matrix   # the cells run as bench, not as root
       date -u +%FT%TZ > /opt/bench-ready
 runcmd:
   - [bash, /opt/bench-provision.sh]

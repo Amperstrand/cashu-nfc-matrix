@@ -1,0 +1,8 @@
+........                                                                 [100%]
+=============================== warnings summary ===============================
+../bench/lib/python3.13/site-packages/_pytest/cacheprovider.py:487
+  /opt/bench/lib/python3.13/site-packages/_pytest/cacheprovider.py:487: PytestCacheWarning: could not create cache path /opt/cashu-nfc-matrix/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/opt/cashu-nfc-matrix/pytest-cache-files-o4r1abjf'
+    config.cache.set("cache/nodeids", sorted(str(n) for n in self.cached_nodeids))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 1 warning in 0.82s

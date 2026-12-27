@@ -1,0 +1,11 @@
+# acr_relay.py against the real pcscd on ai-legion-small (OmniKey CardMan 3121 present, with a card; the ACR1252U
+# itself is on the HP). Relay started by instance.sh on 127.0.0.1:20419; a JSON-lines client from this host.
+readers: True ['Virtual PCD 00 00', 'Virtual PCD 00 01', 'OMNIKEY AG CardMan 3121 03 00']
+connect to the OmniKey: {'ok': True, 'handle': 1, 'protocol': 2, 'atr': '3bd518ff8191fe1fc38073c821100a'}
+transmit SELECT   (00 a4 00 0c 02 e1 03): passed the policy, reached the reader; the card refused (hr=0x80100069), no data
+transmit WRITE BINARY (00 d0 00 00 04 deadbeef): {'ok': False, 'error': "refused: WRITE BINARY is not on the read-only relay's list"}
+transmit CLA FF (ff d4 00 00 00):             {'ok': False, 'error': 'refused: CLA 0xff is not the card-facing 0x00 — reader-memory and proprietary commands stay on the host'}
+disconnect: {'ok': True}
+The card in the OmniKey is not this lane's: one harmless SELECT reached it, nothing else.
+Bug found by this run and fixed: a failed SCardTransmit returns an uninitialised buffer (pyscard); the relay
+now sends no data for a failed call (tools/labgrid/tests/test_acr_relay.py pins it).

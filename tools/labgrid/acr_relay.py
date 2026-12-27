@@ -94,7 +94,13 @@ class Relay:
             return {"ok": False, "error": f"{type(e).__name__}: {e}"[:300]}
 
     def op_readers(self, req):
-        rc, readers = self.scard.SCardListReaders(0, [])
+        rc, ctx = self.scard.SCardEstablishContext(SCARD_SCOPE_USER)
+        if rc != SCARD_S_SUCCESS:
+            return {"ok": False, "error": f"SCardEstablishContext rc={rc}", "hr": rc}
+        try:
+            rc, readers = self.scard.SCardListReaders(ctx, [])
+        finally:
+            self.scard.SCardReleaseContext(ctx)
         if rc != SCARD_S_SUCCESS:
             return {"ok": False, "error": f"SCardListReaders rc={rc}", "hr": rc}
         return {"ok": True, "readers": list(readers)}
@@ -132,8 +138,9 @@ class Relay:
             return {"ok": False, "error": why}
         _, h = got
         rc, data = self.scard.SCardTransmit(h, SCARD_PROTOCOL_T0 | SCARD_PROTOCOL_T1, list(apdu))
-        out = {"ok": rc == SCARD_S_SUCCESS, "hr": rc,
-               "data": bytes(data or []).hex()}
+        # a failed SCardTransmit returns an uninitialised buffer (pyscard): no data then
+        payload = bytes(data or []) if rc == SCARD_S_SUCCESS and data is not None else b""
+        out = {"ok": rc == SCARD_S_SUCCESS, "hr": rc, "data": payload.hex()}
         self._say(f"transmit {apdu.hex()} -> hr={rc} {out['data'][:60]}")
         return out
 

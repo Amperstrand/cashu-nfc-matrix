@@ -1,0 +1,13 @@
+# labgrid has no authentication. This instance binds 127.0.0.1: nothing leaves the machine
+# (slirp VMs reach it as 10.0.2.2 = local); no rule is needed and none would help — ops hosts
+# cannot reach a loopback-bound instance. To serve the LAN or a VM bridge, start it with
+# LG_BIND=<that address> and apply the rules printed for that case:
+#   sources: CI VM subnet '<none: slirp VMs are local>' and ops hosts [192.168.13.208 192.168.13.221]
+#   targets: coordinator 127.0.0.1:20408, ACR relay 127.0.0.1:20410,
+#            and the ser2net ports labgrid picks at acquire time (32768-60999) on 
+  ufw allow from 192.168.13.208 to 127.0.0.1 port 20408 proto tcp comment 'labgrid coordinator'
+  ufw allow from 192.168.13.208 to 127.0.0.1 port 20410 proto tcp comment 'labgrid ACR relay (read-only)'
+  ufw allow from 192.168.13.221 to 127.0.0.1 port 20408 proto tcp comment 'labgrid coordinator'
+  ufw allow from 192.168.13.221 to 127.0.0.1 port 20410 proto tcp comment 'labgrid ACR relay (read-only)'
+#  default policy must be deny-incoming for an allowlist to mean anything: 'ufw status verbose' shows it;
+#  this script never changes the default.

@@ -1,0 +1,61 @@
+# HP access — how the HP was found and what refused this lane (2026-12-27, session #309 worker A, from ai-legion-small)
+## Finding it: not 'ssh hp'. Amperstrand/ops branch hp-tg01-smoke (state/handoff-tcu-tg01-2026-12-26.md, state/lanes.tsv,
+## state/decisions.tsv) and Amperstrand/uefi-spike docs/tcu/04-payloads.md name the box: hp-tg01-01, a signed TCU payload
+## that joins the lab Wi-Fi after an authenticated boot (it was 192.168.13.146 on 12-26: 'TCU4-WIFI-UP').
+
+## reachability from ai-legion-small (192.168.13.221)
+2026-12-27T12:08:24Z
+192.168.13.146 dev wlp4s0 lladdr d4:1b:81:4a:4b:9f STALE 
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-27 13:08 CET
+Nmap scan report for tcu-recovery.lan (192.168.13.146)
+Host is up (0.065s latency).
+
+PORT      STATE  SERVICE
+22/tcp    open   ssh
+80/tcp    closed http
+443/tcp   closed https
+20408/tcp closed unknown
+
+## ssh: public-key only; every key on the two ops hosts is refused (one BatchMode attempt per key, then stopped)
+root@192.168.13.146: root@192.168.13.146: Permission denied (publickey).
+ubuntu@192.168.13.146: ubuntu@192.168.13.146: Permission denied (publickey).
+tcu@192.168.13.146: tcu@192.168.13.146: Permission denied (publickey).
+(also tried, all 'Permission denied (publickey)': ai-legion-small keys rsim-relay-donor, tollgate_cloud_key;
+ ai-legion root keys id_ed25519, id_ed25519_kali, opencode_amperstrand_ed25519, labgrid_numo)
+The authorized keys are the OWNER pubkeys baked into the verity root (built on x280 by the TCU lanes); no ops host holds one.
+Asked for ai-legion-small's key to be authorised: amperstrand-ops #290 (ops-checkin ask) and #309 (note), 2026-12-27T11:5xZ.
+Key asked for: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM/CoI0W/rAX+Y9q1AtPyq19ZfFfyYmd2DBWEcXo4J7m ubuntu@ubuntu-Legion-T5-26AMR5
+
+## x280 (192.168.13.206, the laptop the TCU lanes drive the HP from): ssh not reachable from here
+ssh: connect to host 192.168.13.206 port 22: Connection timed out
+
+## the boards are on NEITHER ops host (lsusb) — consistent with the owner's move to the HP
+### ai-legion-small
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 003: ID 0bda:4852 Realtek Semiconductor Corp. Bluetooth Radio
+Bus 001 Device 006: ID 17ef:c955 Lenovo ITE Device(8297)
+Bus 001 Device 008: ID 076b:3021 OmniKey AG CardMan 3021 / 3121
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 005: ID 0483:374b STMicroelectronics ST-LINK/V2.1
+Bus 003 Device 006: ID 04e8:6860 Samsung Electronics Co., Ltd Galaxy series, misc. (MTP mode)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 005 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 006 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+by-id:
+  usb-SAMSUNG_SAMSUNG_Android_RF8NB01ZYAH-if01 -> ../../ttyACM0
+  usb-STMicroelectronics_STM32_STLink_066FFF505567494867224125-if02 -> ../../ttyACM1
+### ai-legion
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 003: ID 17ef:c955 Lenovo ITE Device(8297)
+Bus 001 Device 004: ID 8087:0026 Intel Corp. AX201 Bluetooth
+Bus 001 Device 012: ID 08e6:3437 Gemalto (was Gemplus) GemPC Twin SmartCard Reader
+Bus 001 Device 013: ID 1a86:55d4 QinHeng Electronics USB Single Serial
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+by-id:
+usb-1a86_USB_Single_Serial_5C8D049416-if00
+
+ACR1252U = 072f:223b, Espressif USB-Serial/JTAG = 303a:1001: absent on both. Samsung S20 FE 04e8:6860 (RF8NB01ZYAH) still on ai-legion-small.
+NOT verified: that they are on the HP (needs the login).

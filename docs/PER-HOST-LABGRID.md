@@ -4,8 +4,8 @@
 instance is set up, regenerated and stopped, and what protects it. The
 fleet-wide design (every ephemeral machine gets one; how they are
 registered, coordinated and audited) is written once, elsewhere:
-**amperstrand-ops `docs/PER-HOST-LABGRID.md` (PR by worker C, session
-#309)**. This file links forward to it and does not duplicate it.
+**amperstrand-ops `docs/PER-HOST-LABGRID.md` (amperstrand-ops#339, by
+worker C of session #309)**. This file links forward to it and does not duplicate it.
 
 Owner, 2026-12-27: *"every ephemeral machine like the hp has its own
 labgrid instance which autodetects available hardware that it makes

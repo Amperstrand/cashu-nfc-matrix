@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+metadata: {'Python': '3.12.3', 'Platform': 'Linux-7.0.0-44-generic-x86_64-with-glibc2.39', 'Packages': {'pytest': '7.4.4', 'pluggy': '1.6.0'}, 'Plugins': {'rerunfailures': '16.4', 'anyio': '4.13.0', 'timeout': '2.4.0', 'labgrid': '26.0', 'metadata': '3.1.1', 'json-report': '1.5.0', 'allure-pytest': '2.16.0', 'cov': '7.1.0', 'html': '4.2.0', 'asyncio': '0.21.2'}}
+rootdir: /storage/src/cashu-nfc-matrix
+configfile: pytest.ini
+plugins: rerunfailures-16.4, anyio-4.13.0, timeout-2.4.0, labgrid-26.0, metadata-3.1.1, json-report-1.5.0, allure-pytest-2.16.0, cov-7.1.0, html-4.2.0, asyncio-0.21.2
+timeout: 600.0s
+timeout method: signal
+timeout func_only: False
+asyncio: mode=Mode.STRICT
+collecting ... collected 6 items
+
+suites/test_t0_place_smoke.py::test_phone_adb_present PASSED             [ 16%]
+suites/test_t0_place_smoke.py::test_wallet_installed_and_version PASSED  [ 33%]
+suites/test_t0_place_smoke.py::test_phone_unlocked_screenon PASSED       [ 50%]
+suites/test_t0_place_smoke.py::test_acr_reader_in_pcscd PASSED           [ 66%]
+suites/test_t0_place_smoke.py::test_nucula_reader_state_recorded PASSED  [ 83%]
+suites/test_t0b_device_matrix.py::test_device_matrix_grid PASSED         [100%]
+
+============================== 6 passed in 40.24s ==============================

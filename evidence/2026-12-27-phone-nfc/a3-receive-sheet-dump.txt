@@ -1,0 +1,33 @@
+state: home
+View           clk=True  [0,0][1080,1212]             ''
+View           clk=True  [468,1212][612,1356]         ''
+TextView       clk=False [144,1380][936,1452]         'Receive'
+EditText       clk=True  [48,1512][1032,1680]         ''
+TextView       clk=False [96,1560][562,1632]          'Paste a Cashu token'
+View           clk=True  [96,1812][312,2028]          ''
+TextView       clk=False [161,2052][247,2100]         'Scan'
+View           clk=True  [432,1812][648,2028]         ''
+TextView       clk=False [488,2052][592,2100]         'Ecash'
+View           clk=True  [768,1812][984,2028]         ''
+TextView       clk=False [815,2052][937,2100]         'Bitcoin'
+token len 534 cashuBo2F0
+Traceback (most recent call last):
+  File "<stdin>", line 9, in <module>
+  File "/storage/src/cashu-nfc-matrix/drivers/ui.py", line 44, in adb
+    raise RuntimeError(
+RuntimeError: adb ('shell', 'input', 'text', 'cashuBo2F0gaJhaUgBe8YEqqCOm2Fwg6NhYRBhc3hAMmI1MjA2NDUyZjQ1MjUwMDQyYTQzYzU0YTgxZGE0NGRjMzE3OWViMDhmMjRlOGZjNDUzZmVjNmE2NDFiOTIzMGFjWCEC6deztSfS1nwMph7SHY1lIoC6tZhKTmRFvm5SFy3M9EejYWEEYXN4QGYwYzNkZWFiOTE2ZDkyYWY3OWNmYmE0ODM4NDYyOGMwM2RlZDllNTFmMDUzMmY3NThiN2MwZTA5YmM4NDI0OWVhY1ghAtkddzHB3CQ2853LdwNsOiTbnemg13wLHFhBTh12jxyho2FhAWFzeEBmNzY4YTUzOTU0NDRhYjlmNTg5NjRmNDI3ZTM2ZGU2ZTM0Mzg2YjkzZWFiYTBmNzQzOTRkNzIxYzRjMDcxMmExYWNYIQI0_TlCiSHza6S9Z4saa5lJ2p1wEU4K-vbC0J0bn9i-hGFteBtodHRwczovL3Rlc3RudXQuY2FzaHUuc3BhY2VhdWNzYXQ\nBalance: 105 sat') failed: rc=127: /system/bin/sh: Balance:: inaccessible or not found
+token len 517 cashuBo2F0
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+TypeError: 'NoneType' object is not subscriptable
+focus: Window{322cf10 u0 com.cashu.me/com.cashu.me.App.MainActivity}
+   TextView False [380,148][700,220] 'Receive Ecash'
+   TextView False [420,613][660,797] '₿20'
+   TextView False [186,1083][256,1143] 'Fee'
+   TextView False [887,1083][984,1143] '1 sat'
+   TextView False [186,1217][274,1277] 'Mint'
+   TextView False [450,1217][984,1277] 'https://testnut.cashu.space'
+   TextView False [443,1956][638,2028] 'Receive'
+   TextView False [415,2154][665,2168] 'Receive later'
+[0] 'Payment received\nAmount\n₿20\nFee\n₿1\nMint\nhttps://testnut.cashu.space\nDone'
+balance after first token: 20 | by mint: {'Testnut mint': 20}

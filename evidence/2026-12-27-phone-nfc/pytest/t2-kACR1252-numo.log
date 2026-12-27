@@ -1,0 +1,60 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+metadata: {'Python': '3.12.3', 'Platform': 'Linux-7.0.0-44-generic-x86_64-with-glibc2.39', 'Packages': {'pytest': '7.4.4', 'pluggy': '1.6.0'}, 'Plugins': {'rerunfailures': '16.4', 'anyio': '4.13.0', 'timeout': '2.4.0', 'labgrid': '26.0', 'metadata': '3.1.1', 'json-report': '1.5.0', 'allure-pytest': '2.16.0', 'cov': '7.1.0', 'html': '4.2.0', 'asyncio': '0.21.2'}}
+rootdir: /storage/src/cashu-nfc-matrix
+configfile: pytest.ini
+plugins: rerunfailures-16.4, anyio-4.13.0, timeout-2.4.0, labgrid-26.0, metadata-3.1.1, json-report-1.5.0, allure-pytest-2.16.0, cov-7.1.0, html-4.2.0, asyncio-0.21.2
+timeout: 600.0s
+timeout method: signal
+timeout func_only: False
+asyncio: mode=Mode.STRICT
+collecting ... collected 5 items / 4 deselected / 1 selected
+
+suites/test_t2_tap_read.py::test_numo_request[ACR1252] FAILED            [100%]
+
+=================================== FAILURES ===================================
+__________________________ test_numo_request[ACR1252] __________________________
+
+phone_place = 'RF8NB01ZYAH', acr_place = 'ACS ACR1252'
+evidence_dir = PosixPath('/storage/src/cashu-nfc-matrix/results/hil-20261227-081839')
+reader = 'ACR1252'
+
+    @pytest.mark.extended
+    @pytest.mark.parametrize("reader", _reader_params())
+    def test_numo_request(phone_place, acr_place, evidence_dir, reader):
+        """Numo v1.9 PoS: Charge screen arms HCE; request is BIP21+CREQ or
+        BIP21+LIGHTNING (both observed on the bench; both are NDEF URI records).
+        """
+        import sys
+        import time
+    
+        sys.path.insert(0, ".")
+        from drivers import ui
+        from drivers.numo import NumoDriver
+    
+        d = NumoDriver(phone_place)
+        try:
+            d.launch()
+            d.charge(33)
+            assert d.is_armed(), f"numo not armed: {d.screen()!r}"
+            # isolate: cashu.me is the AID default; disable it for this probe
+            ui.adb(phone_place, "shell", "pm", "disable-user", "--user", "0", "com.cashu.me")
+            time.sleep(1.0)
+            res = _probe_with_retries(reader)
+            (evidence_dir / f"t2-numo-{reader.split()[0].lower()}.json").write_text(
+                __import__("json").dumps(res, indent=1))
+            assert res.get("select_aid_sw") == "9000"
+>           assert res["cc"] == CC_PINNED
+E           AssertionError: assert '001720010000...6e10401000000' == '000f20003b00...6e10470ff0000'
+E             - 000f20003b00340406e10470ff0000
+E             + 001720010000ff0406e10401000000
+
+suites/test_t2_tap_read.py:130: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+[field] granted -> acr (owner=acr acr_in_pcscd=True nucula_in_pcscd=False)
+--------------------------- Captured stdout teardown ---------------------------
+[field] granted -> quiet (owner=quiet acr_in_pcscd=True nucula_in_pcscd=False)
+=========================== short test summary info ============================
+FAILED suites/test_t2_tap_read.py::test_numo_request[ACR1252] - AssertionErro...
+======================= 1 failed, 4 deselected in 35.64s =======================

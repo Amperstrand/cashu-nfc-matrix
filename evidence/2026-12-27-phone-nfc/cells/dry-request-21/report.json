@@ -1,0 +1,643 @@
+{
+ "cell": "nfc request",
+ "amount": 21,
+ "started_utc": "2026-12-27T07:49:05Z",
+ "phone_balance_before": {
+  "total": 136,
+  "by_mint": {
+   "Testnut mint": 136
+  }
+ },
+ "phone_screen_at_start": "Contactless\nHold the phone near an NFC payment tag.",
+ "board_boot_s": 2.8,
+ "board_status": {
+  "wifi": "connected",
+  "nfc": "off",
+  "heap": "119948 bytes free",
+  "unit": "sat (default)",
+  "mints": "2/3",
+  "[0] http": "//192.168.13.221:3338",
+  "active": "017bc604aaa08e9b58804bdd552286f15d75ebdaa3d1bccc2a52fc7406b4040fda (sat, 32 keys)",
+  "keysets": "3",
+  "proofs": "0",
+  "[1] https": "//testnut.cashu.space"
+ },
+ "board_balance_before": "no proofs",
+ "board_mints": "[0] http://192.168.13.221:3338  (1 keysets, 0 sat)\n[1] https://testnut.cashu.space  (3 keysets, 0 sat)\n2/3 slots used",
+ "t_request_sent": "2026-12-27T07:49:40Z",
+ "phone_screens": [
+  [
+   2.33,
+   "Contactless\nHold the phone near an NFC payment tag."
+  ]
+ ],
+ "phone_screen_after": "Contactless\nHold the phone near an NFC payment tag.",
+ "marks_s": {},
+ "outcome": "watch_expired",
+ "console_lines": [
+  [
+   0.05,
+   "nfc request 21"
+  ],
+  [
+   0.05,
+   "error: NFC not available"
+  ],
+  [
+   1.243,
+   "nucula> I (4210) esp-x509-crt-bundle: Certificate validated"
+  ],
+  [
+   2.015,
+   "I (4993) http: GET https://testnut.cashu.space/v1/keysets -> 200 in 2443 ms (383 B, heap 124732, largest 110592)"
+  ],
+  [
+   2.125,
+   "I (5077) http: GET https://testnut.cashu.space/v1/keys -> 200 in 80 ms (7823 B, heap 117044, largest 94208)"
+  ],
+  [
+   2.125,
+   "I (5093) wallet: loaded 3 keyset(s) from https://testnut.cashu.space (total 3 after merge)"
+  ],
+  [
+   2.125,
+   "I (5094) wallet:   keyset 013d5b4d13ec4f3c8bddcaeab070975ef231a58f4a1035045f63f9039b4e26d080 unit=msat active=1 keys=32 fee=100"
+  ],
+  [
+   2.125,
+   "I (5095) wallet:   keyset 010eca897fd3b9d496c4ef28de870727ef616cb0a05404035c65cf5cc6fa879504 unit=usd active=1 keys=32 fee=100"
+  ],
+  [
+   2.125,
+   "I (5097) wallet:   keyset 017bc604aaa08e9b58804bdd552286f15d75ebdaa3d1bccc2a52fc7406b4040fda unit=sat active=1 keys=32 fee=100"
+  ],
+  [
+   2.125,
+   "W (5099) i2c.master: Please check pull-up resistances whether be connected properly. Otherwise unexpected behavior would happen. For more detailed information, please read docs"
+  ],
+  [
+   2.125,
+   "W (5101) display: display disconnected: OLED power off"
+  ],
+  [
+   2.125,
+   "I (5102) keypad: PCF8574 keypad ready (addr=0x20)"
+  ],
+  [
+   2.125,
+   "I (5103) keypad: keypad task started"
+  ],
+  [
+   2.236,
+   "I (5214) nci: PN7160 HW reset done (IRQ=0)"
+  ],
+  [
+   2.236,
+   "I (5215) nci: CORE_RESET"
+  ],
+  [
+   2.286,
+   "I (5257) nci: CORE_RESET_NTF ok"
+  ],
+  [
+   2.286,
+   "I (5258) nci: CORE_INIT"
+  ],
+  [
+   2.336,
+   "I (5292) nci: CORE_INIT ok"
+  ],
+  [
+   2.336,
+   "I (5293) nci: configure settings"
+  ],
+  [
+   2.336,
+   "W (5296) nci: chip RATS defaults: TB1=0x40 TC1=0x00 (firmware sends TB1=0x80)"
+  ],
+  [
+   2.336,
+   "I (5323) nci: settings ok"
+  ],
+  [
+   2.386,
+   "I (5324) nci: configure card-emulation mode"
+  ],
+  [
+   2.386,
+   "I (5336) nci: card-emu mode ok"
+  ],
+  [
+   2.386,
+   "I (5336) nci: start discovery"
+  ],
+  [
+   2.386,
+   "I (5343) nci: listening for NFC readers"
+  ],
+  [
+   2.386,
+   "I (5343) nfc: PN7160 ready"
+  ],
+  [
+   2.386,
+   "I (5346) main_task: Returned from app_main()"
+  ]
+ ],
+ "nfc_stop": "not answered: device reports readiness to read but returned no data (device disconnected or multiple access on port?)",
+ "board_balance_after": "nfc stopped",
+ "board_wstat": "saves=0 fails=0 last=FAIL err=0x0 blob=0 proofs_loaded=0 load_fails=0\nnvs entries: used=421 free=4367 total=4788",
+ "phone_logcat": [
+  [
+   0.632,
+   "12-27 08:49:41.509 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   0.637,
+   "12-27 08:49:41.515 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   0.639,
+   "12-27 08:49:41.517 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   0.644,
+   "12-27 08:49:41.522 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   0.645,
+   "12-27 08:49:41.524 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   0.646,
+   "12-27 08:49:41.525 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   0.649,
+   "12-27 08:49:41.528 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   0.652,
+   "12-27 08:49:41.531 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   0.654,
+   "12-27 08:49:41.533 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   1.394,
+   "12-27 08:49:42.263 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   4.01,
+   "12-27 08:49:44.886 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   5.66,
+   "12-27 08:49:46.539 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   5.664,
+   "12-27 08:49:46.543 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   5.665,
+   "12-27 08:49:46.544 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   5.67,
+   "12-27 08:49:46.548 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   5.673,
+   "12-27 08:49:46.550 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   5.675,
+   "12-27 08:49:46.551 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   5.675,
+   "12-27 08:49:46.553 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   5.676,
+   "12-27 08:49:46.555 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   5.678,
+   "12-27 08:49:46.556 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   6.649,
+   "12-27 08:49:47.521 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   9.262,
+   "12-27 08:49:50.137 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   10.681,
+   "12-27 08:49:51.559 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   10.682,
+   "12-27 08:49:51.562 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   10.688,
+   "12-27 08:49:51.563 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   10.688,
+   "12-27 08:49:51.566 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   10.69,
+   "12-27 08:49:51.568 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   10.69,
+   "12-27 08:49:51.568 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   10.692,
+   "12-27 08:49:51.571 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   10.695,
+   "12-27 08:49:51.573 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   10.696,
+   "12-27 08:49:51.574 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   11.905,
+   "12-27 08:49:52.774 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   14.541,
+   "12-27 08:49:55.414 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   15.705,
+   "12-27 08:49:56.582 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   15.71,
+   "12-27 08:49:56.588 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   15.712,
+   "12-27 08:49:56.590 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   15.717,
+   "12-27 08:49:56.595 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   15.718,
+   "12-27 08:49:56.597 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   15.719,
+   "12-27 08:49:56.598 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   15.721,
+   "12-27 08:49:56.599 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   15.724,
+   "12-27 08:49:56.602 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   15.725,
+   "12-27 08:49:56.603 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   17.181,
+   "12-27 08:49:58.051 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   19.807,
+   "12-27 08:50:00.674 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   20.729,
+   "12-27 08:50:01.607 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   20.729,
+   "12-27 08:50:01.608 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   20.73,
+   "12-27 08:50:01.609 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   20.734,
+   "12-27 08:50:01.612 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   20.734,
+   "12-27 08:50:01.613 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   20.736,
+   "12-27 08:50:01.614 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   20.739,
+   "12-27 08:50:01.616 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   20.743,
+   "12-27 08:50:01.618 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   20.743,
+   "12-27 08:50:01.619 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   22.423,
+   "12-27 08:50:03.300 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   25.06,
+   "12-27 08:50:05.933 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   25.749,
+   "12-27 08:50:06.626 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   25.755,
+   "12-27 08:50:06.633 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   25.756,
+   "12-27 08:50:06.635 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   25.761,
+   "12-27 08:50:06.639 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   25.762,
+   "12-27 08:50:06.641 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   25.763,
+   "12-27 08:50:06.642 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   25.765,
+   "12-27 08:50:06.644 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   25.767,
+   "12-27 08:50:06.646 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   25.768,
+   "12-27 08:50:06.646 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   27.697,
+   "12-27 08:50:08.572 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   30.337,
+   "12-27 08:50:11.211 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   30.776,
+   "12-27 08:50:11.653 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   30.781,
+   "12-27 08:50:11.659 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   30.783,
+   "12-27 08:50:11.660 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   30.788,
+   "12-27 08:50:11.666 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   30.789,
+   "12-27 08:50:11.668 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   30.789,
+   "12-27 08:50:11.669 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   30.792,
+   "12-27 08:50:11.670 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   30.794,
+   "12-27 08:50:11.673 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   30.796,
+   "12-27 08:50:11.674 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   32.969,
+   "12-27 08:50:13.840 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   35.595,
+   "12-27 08:50:16.471 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   35.804,
+   "12-27 08:50:16.681 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   35.808,
+   "12-27 08:50:16.686 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   35.809,
+   "12-27 08:50:16.688 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   35.814,
+   "12-27 08:50:16.692 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   35.817,
+   "12-27 08:50:16.694 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   35.818,
+   "12-27 08:50:16.695 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   35.819,
+   "12-27 08:50:16.697 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   35.822,
+   "12-27 08:50:16.701 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   35.823,
+   "12-27 08:50:16.702 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   38.221,
+   "12-27 08:50:19.095 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   40.831,
+   "12-27 08:50:21.709 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   40.835,
+   "12-27 08:50:21.714 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   40.837,
+   "12-27 08:50:21.715 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   40.843,
+   "12-27 08:50:21.721 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   40.844,
+   "12-27 08:50:21.723 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   40.847,
+   "12-27 08:50:21.726 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   40.85,
+   "12-27 08:50:21.730 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   40.856,
+   "12-27 08:50:21.732 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   40.868,
+   "12-27 08:50:21.748 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   40.868,
+   "12-27 08:50:21.748 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   45.876,
+   "12-27 08:50:26.753 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   45.881,
+   "12-27 08:50:26.760 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   45.882,
+   "12-27 08:50:26.761 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   45.887,
+   "12-27 08:50:26.765 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   45.888,
+   "12-27 08:50:26.767 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   45.89,
+   "12-27 08:50:26.768 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   45.892,
+   "12-27 08:50:26.770 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   45.895,
+   "12-27 08:50:26.773 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   45.897,
+   "12-27 08:50:26.774 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   46.483,
+   "12-27 08:50:27.362 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   47.631,
+   "12-27 08:50:28.510 I/SecHAL  ( 2169): nfc_hal_nci_log_dump: enter;"
+  ],
+  [
+   47.638,
+   "12-27 08:50:28.518 W/JavaBinder( 1966): BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.nfc.NfcService$ReaderModeDeathRecipient"
+  ],
+  [
+   47.641,
+   "12-27 08:50:28.520 I/SecHAL  ( 2169): nfc_hal_nci_log_dump: exit;"
+  ],
+  [
+   47.641,
+   "12-27 08:50:28.521 D/NfcService( 1966): Current File Index : 2"
+  ],
+  [
+   47.642,
+   "12-27 08:50:28.521 E/SecHAL  ( 2169): getPersistNciLog: file_name = /data/vendor/nfc/nci_log3"
+  ],
+  [
+   47.642,
+   "12-27 08:50:28.521 I/SecHAL  ( 2169): nfc_hal_get_persist_nci_log: exit;"
+  ],
+  [
+   47.642,
+   "12-27 08:50:28.521 E/SecHAL  ( 2169): getPersistNciLog: file_name = /data/vendor/nfc/nci_log4"
+  ],
+  [
+   47.643,
+   "12-27 08:50:28.521 I/SecHAL  ( 2169): nfc_hal_get_persist_nci_log: exit;"
+  ],
+  [
+   47.643,
+   "12-27 08:50:28.521 E/SecHAL  ( 2169): getPersistNciLog: file_name = /data/vendor/nfc/nci_log5"
+  ],
+  [
+   47.643,
+   "12-27 08:50:28.521 I/SecHAL  ( 2169): nfc_hal_get_persist_nci_log: exit;"
+  ],
+  [
+   47.643,
+   "12-27 08:50:28.521 E/SecHAL  ( 2169): getPersistNciLog: file_name = /data/vendor/nfc/nci_log1"
+  ],
+  [
+   47.643,
+   "12-27 08:50:28.521 I/SecHAL  ( 2169): nfc_hal_get_persist_nci_log: exit;"
+  ],
+  [
+   47.643,
+   "12-27 08:50:28.521 E/SecHAL  ( 2169): getPersistNciLog: file_name = /data/vendor/nfc/nci_log2"
+  ],
+  [
+   47.644,
+   "12-27 08:50:28.521 I/SecHAL  ( 2169): nfc_hal_get_persist_nci_log: exit;"
+  ]
+ ],
+ "phone_balance_after": {
+  "total": 136,
+  "by_mint": {
+   "Testnut mint": 136
+  }
+ },
+ "duration_s": 66.4
+}

@@ -1,0 +1,5 @@
+edit text node: [48,1512][1032,1680] ''
+after input text of 535 chars: field len = 535 all a's: True
+   TextView 'Receive'
+   TextView "That doesn't look like a Cashu token. Paste an ecash token to receive."
+after clear: field len = 0

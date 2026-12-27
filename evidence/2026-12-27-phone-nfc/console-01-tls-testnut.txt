@@ -1,0 +1,13 @@
+status: {'wifi': 'connected', 'nfc': 'off', 'heap': '135780 bytes free', 'unit': 'sat (default)', 'mints': '1/3', '[0] http': '//192.168.13.221:3338', 'active': '0022e025867793d1 (sat, 8 keys)', 'keysets': '1', 'proofs': '0'}
+mint list before: [0] http://192.168.13.221:3338  (1 keysets, 0 sat)
+1/3 slots used
+mint add: added mint [1]: https://testnut.cashu.space
+loading keysets...
+mint add took 2.5s
+mint list after: [0] http://192.168.13.221:3338  (1 keysets, 0 sat)
+[1] https://testnut.cashu.space  (3 keysets, 0 sat)
+2/3 slots used
+mint info: error: multiple mints, specify index
+  [0] http://192.168.13.221:3338
+  [1] https://testnut.cashu.space
+mint info took 0.1s

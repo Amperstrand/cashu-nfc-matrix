@@ -1,0 +1,8 @@
+2026-12-27T07:13:19Z probe 1 rc=5 unknown | no reader activated the nucula tag in 30s: the board sits in nobody's field
+2026-12-27T07:18:55Z probe 2 rc=5 phone | no reader activated the nucula tag in 30s: the board sits in nobody's field
+2026-12-27T07:18:55Z COUPLED: evidence/2026-12-27-phone-nfc/probes/probe-02-071819.json
+2026-12-27T07:21:51Z probe 1 rc=5 none | no reader activated the nucula tag in 30s: the board sits in nobody's field
+2026-12-27T07:22:30Z probe 1 rc=5 none | no reader activated the nucula tag in 30s: the board sits in nobody's field
+2026-12-27T07:28:06Z probe 2 rc=5 none | no reader activated the nucula tag in 30s: the board sits in nobody's field
+2026-12-27T07:33:42Z probe 3 rc=5 none | no reader activated the nucula tag in 30s: the board sits in nobody's field
+2026-12-27T07:39:19Z probe 4 rc=5 none | no reader activated the nucula tag in 30s: the board sits in nobody's field

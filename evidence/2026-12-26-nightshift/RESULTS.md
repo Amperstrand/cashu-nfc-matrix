@@ -33,6 +33,14 @@ Owner shorthand: "microbits" = micronuts (`docs/DEVICE-MATRIX.md` §Naming note)
 
 ## Follow-ups (for the owner / next session)
 
+> **2026-12-27, next window:** the phone was unlocked by hand and the A-side
+> cells ran — see `evidence/2026-12-27-phone-nfc/RESULTS.md` (T0/T0b/T1/T2 on
+> the unprivileged bench, cashu.me funded on testnut, minibits onboarding and
+> reader-mode entry, the board speaking TLS to testnut, and the timed runner
+> `bench/nucula_request_cell.py` for the phone-reads-nucula cells). Items 1 and
+> 4 below are done; item 2 (lay the nucula on the phone's coil) is still the
+> one physical action the NFC cells wait on.
+
 1. **Unlock the phone by hand**, then `pm enable` the wallets a test needs (`com.cashu.me`, `com.minibits_wallet`, `com.electricdreams.numo` are in the disabled list) — and record what was enabled.
 2. **Lay the nucula on the phone's coil**, then `python3 bench/nucula_geometry_probe.py --secs 45 --acr` until the verdict says `coupled_to: phone`; only then run the NFC cells (runbook §4).
 3. Merge or re-scope micronuts#197 and amperstrand-ops#311; after merging, fetch `/root/src/micronuts` on the cron host so the dashboard row appears.

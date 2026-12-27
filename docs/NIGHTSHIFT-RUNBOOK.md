@@ -21,7 +21,7 @@ Read with `AGENTS.md`, `docs/geometry.md` and `bench/PROTOCOL.md`.
 
 1. **Never put a bench phone to sleep before reading `dumpsys lock_settings`.**
    To re-arm Samsung's tag discovery (`NfcService: Nfc does not discovery NFC tag and p2p any more. To recovery it, Screen should be turned off and then on again`, logged since 12-15) this session sent `KEYCODE_SLEEP` + `KEYCODE_WAKEUP`. The phone has a PIN. It has been `ON_LOCKED` since 22:13Z, and nothing can reach its foreground until a human types the PIN — the bench rule is *no PIN typed by tooling* (boltcard campaign hard rules; `test_phone_locked_raises_and_never_sends_pin`). Every phone-side cell of this night was lost to that one command. `bench/nucula_geometry_probe.py` now reports `lock_credential` and `sleep_is_safe` and never sleeps the phone.
-2. **The wallets on the bench phone are disabled.** `pm list packages -d` lists `com.cashu.me`, `com.minibits_wallet`, `com.electricdreams.numo` (`enabled=4`). Before any wallet test: `pm enable` the ones you need, and note which ones you enabled so the state can be restored. The suite fixture `phone_place` still *unconditionally enables* the two boltcard HCE apps on teardown (`suites/conftest.py:168-173`) although they are kept disabled on this bench — fix that before the next unattended run.
+2. **The wallets on the bench phone are disabled.** `pm list packages -d` lists `com.cashu.me`, `com.minibits_wallet`, `com.electricdreams.numo` (`enabled=4`, disabled-until-used). `pm enable` is **refused** in that state ("Shell cannot change component state"); what enables one is **launching it** (`ui.launch_app()`, verified 2026-12-27). Before any wallet test: launch the ones you need, and note which ones you enabled so the state can be restored (`pm disable-user --user 0` leaves `enabled=3`). The suite fixture `phone_place` used to *unconditionally enable* the two boltcard HCE apps on teardown although they are kept disabled on this bench — fixed 2026-12-27: it restores the state it finds.
 
 ## 3. Preflight for the next window (hands needed for step 3)
 
@@ -46,13 +46,15 @@ python3 bench/nucula_geometry_probe.py --secs 45 --acr --json evidence/<date>/ge
 
 ## 4. The cells
 
-| cell | board runs | phone runs | command | status 2026-12-26 |
+| cell | board runs | phone runs | command | status 2026-12-27 |
 |---|---|---|---|---|
-| board self-tests, crypto cost, wallet state | nucula wallet fw | — | `python3 -m pytest suites/test_t6_nucula_wallet_console.py --hil -v` | **green** (5/5) |
-| board ↔ bench mint over the console (no NFC) | nucula wallet fw, on WiFi | — | `NUCULA_MINT_URL=http://192.168.13.221:3338 python3 -m pytest suites/test_t7_nucula_wallet_cashu.py --hil -v` | see `RESULTS.md` |
-| phone **reads** the board's request and pays (nucula card emulation) | nucula wallet fw: `nfc request <sat>` | cashu.me *Send → Tap*, or minibits reader mode | `NfculaConsole.nfc_request(amt)` + the wallet driver | **not reached**: geometry + lock |
+| board self-tests, crypto cost, wallet state | nucula wallet fw | — | `python3 -m pytest suites/test_t6_nucula_wallet_console.py --hil -v` | **green** (5/5, 2026-12-26) |
+| board ↔ bench mint over the console (no NFC) | nucula wallet fw, on WiFi | — | `NUCULA_MINT_URL=http://192.168.13.221:3338 python3 -m pytest suites/test_t7_nucula_wallet_cashu.py --hil -v` | green over the console 2026-12-26; 2026-12-27: the board also speaks **TLS to `https://testnut.cashu.space`** (`mint add` → 3 keysets) |
+| phone **reads** the board's request and pays (nucula card emulation) | nucula wallet fw: `nfc request <sat>` (only after the console line `nfc: PN7160 ready`, ~5.5 s after the prompt; earlier it answers `error: NFC not available`) | cashu.me 1.0 **Send → Tap** = "Contactless" screen, `dumpsys nfc` `mEnableReader: true`; wallet funded with 136 sat on testnut by typed tokens | `python3 bench/nucula_request_cell.py --amount N --out evidence/<d>/req-N` | **both entry points verified 2026-12-27; the exchange itself not reached** — the board sat in nobody's field all morning (evidence/2026-12-27-phone-nfc) |
+| URL over NDEF, phone as reader | `nfc url <https-url>` | system tag dispatch (no wallet) | `python3 bench/nucula_request_cell.py --url … --out evidence/<d>/url-N` | not reached (geometry) |
 | phone **presents**, board reads and writes the token (nucula reader) | ccid-firmware-rs `c3-ccid` + broker + `pcscd-lane@nucula` | cashu.me *Receive* (armed request) | `suites/test_t5_payment_roundtrip.py -m payer` `[Nucula CCID]` | blocked: the reader stack is stranded on ai-legion |
-| ACR reads the phone (reference) | — | cashu.me armed request | `suites/test_t2_tap_read.py` | ACR healthy; phone locked |
+| ACR reads the phone (reference) | — | cashu.me armed request | `HIL_PLACE_ACR=ref-acr1252-small pytest suites/test_t2_tap_read.py -k "cashu_me or unarmed" --hil` | ACR healthy; phone unlocked but **off the ACR antenna** (its own emulated tag answers: ATR `3b 81 80 01 80 80`). NB `-k ACR1252` selects the *numo* test, not the cashu.me ids |
+| T5 payment round trip [ACR1252] | — | cashu.me | `suites/test_t5_payment_roundtrip.py -m payer` | **not runnable here**: `bench/mint_token.sh` needs the rig (`/opt/bench/nucula-rig/rig`, absent) and `bench_places` would acquire `m5stick` |
 
 ## 5. Teardown
 
@@ -61,3 +63,30 @@ python3 bench/nucula_geometry_probe.py --secs 45 --acr --json evidence/<date>/ge
 ## 6. Follow-ups filed by this session
 
 See `RESULTS.md` §Follow-ups.
+
+## 7. Running the suites on ai-legion-small as `ubuntu` (2026-12-27)
+
+1. **Unprivileged by construction.** `ubuntu` is in the `sudo` group here; the
+   fixtures' `sudo -n` calls (USB bind/unbind, `systemctl`) would really run.
+   Put a refusing `sudo` shim first in PATH
+   (`PATH=/tmp/opencode/nosudo:$PATH`, a script that prints why and exits 126).
+   With it the field arbiter's grants are no-ops and the ACR stays bound.
+2. **Name the ACR seat**: `HIL_PLACE_ACR=ref-acr1252-small` (default is the
+   ai-legion name `ref-acr1252`, which does not exist on this coordinator).
+3. **The board needs ~5.5 s after the prompt** before any `nfc request`
+   (`nfc: PN7160 ready` in the console); `nfc url` does not care.
+   `bench/nucula_request_cell.py` waits for it.
+4. **Launching a wallet enables it.** A package in `pm list packages -d` with
+   `enabled=4` (disabled-until-used) is enabled by `ui.launch_app()`;
+   `pm enable` is refused for it while it is in that state. `pm disable-user
+   --user 0 <pkg>` afterwards leaves it at `enabled=3`, not 4.
+5. **T0b's `COUPLES` is not phone-on-ACR.** The ACR1252's PICC slot always
+   presents its own emulated tag (ATR `3b 81 80 01 80 80`, CC
+   `001720010000ff0406e10401000000`); the phone's HCE ATR through the ACR is
+   `3b 88 80 01 00 00 00 00 80 81 71 00 79`. Only T2's read tells them apart.
+6. **One console session**: everything that opens the board's port runs under
+   `flock /tmp/nucula-console.lock` (the probe loop and the cell runner), and
+   the runner takes that lock itself — never wrap it in `flock` again.
+7. **minibits follows the sensor**: with auto-rotate on and the phone lying
+   landscape it renders 2400×1080; the 3-button nav bar sits at the right edge
+   and is not app UI. It is not FLAG_SECURE: screenshots are the fast way in.

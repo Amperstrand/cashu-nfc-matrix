@@ -238,6 +238,21 @@ class NuculaConsole:
         return self.cmd("selftest", timeout=timeout)
 
 
+def await_nfc_ready(con: "NuculaConsole", timeout_s: float = 20.0) -> float:
+    """Seconds waited until status.nfc leaves 'off'; -1.0 if it never does.
+
+    The PN7160 comes up AFTER the prompt (CORE_RESET ... 'nfc: PN7160 ready'):
+    ~0-1 s on a plain boot, ~2.5-5.5 s once an HTTPS mint is configured and the
+    boot fetches its keysets first (2026-12-27). Before that every nfc command
+    answers 'error: NFC not available'."""
+    t0 = time.monotonic()
+    while time.monotonic() - t0 < timeout_s:
+        if con.status().get("nfc", "off") != "off":
+            return round(time.monotonic() - t0, 1)
+        time.sleep(0.4)
+    return -1.0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="verb", required=True)

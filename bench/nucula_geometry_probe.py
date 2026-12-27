@@ -34,7 +34,7 @@ import threading
 import time
 
 sys.path.insert(0, "bench")
-from nucula_console import NuculaConsole  # noqa: E402
+from nucula_console import NuculaConsole, await_nfc_ready  # noqa: E402
 
 PHONE = "RF8NB01ZYAH"
 # Tag-dispatch lines only. A bare "dispatch" matched ViewRootImpl's
@@ -156,6 +156,8 @@ def run_probe(secs: float = 60.0, url: str = "https://example.com/?p=nucula-geom
         with NuculaConsole() as con:
             board["status"] = con.status()
             con.cmd("log i", timeout=5)
+            board["nfc_ready_wait_s"] = await_nfc_ready(con)  # 'error: NFC not available' before
+            board["nfc_at_present"] = con.status().get("nfc")
             out = con.cmd(f"nfc url {url}", timeout=10)
             if "unknown" in out.lower() or "nfc url" in out.lower() and "presenting" not in out:
                 # stock nucula main has no `nfc url`: present a 1-sat NUT-18

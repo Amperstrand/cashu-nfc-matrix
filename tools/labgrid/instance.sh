@@ -20,7 +20,8 @@
 #   LG_NAME        exporter name: default $(hostname)
 #   LG_BIND        address the processes bind to: default 127.0.0.1 (slirp VMs reach it as 10.0.2.2;
 #                  a VM bridge or LAN clients need the bridge/LAN address instead)
-#   LG_COORD_PORT  default 20408;  ACR_RELAY_PORT default 20410 (one per reader)
+#   LG_COORD_PORT  default 20408;  ACR_RELAY_PORT default 20410 (one per reader);
+#                  SERIAL_RELAY_PORT default 20411 (one per console: tools/labgrid/serial_relay.py)
 #   LG_VENV        the venv with labgrid + pyscard: default $HP_LG_STATE/venv (created on first start)
 #   LG_OPS_HOSTS   space-separated ops hosts allowed to the coordinator and relay
 #                  (default: the two ai-legion hosts; override for another site)
@@ -37,6 +38,7 @@ LG_NAME=${LG_NAME:-$(hostname)}
 LG_BIND=${LG_BIND:-127.0.0.1}
 LG_COORD_PORT=${LG_COORD_PORT:-20408}
 ACR_RELAY_PORT=${ACR_RELAY_PORT:-20410}
+SERIAL_RELAY_PORT=${SERIAL_RELAY_PORT:-20411}
 LG_VENV=${LG_VENV:-$HP_LG_STATE/venv}
 LG_OPS_HOSTS=${LG_OPS_HOSTS:-"192.168.13.208 192.168.13.221"}
 LG_VM_SUBNET=${LG_VM_SUBNET:-}
@@ -59,7 +61,7 @@ need_venv() {
     fi
     export PATH=$LG_VENV/bin:$PATH
     command -v ser2net >/dev/null 2>&1 \
-        || say "WARN: ser2net is not installed — USBSerialPort resources cannot be served (apt install ser2net)"
+        || say "note: ser2net is not installed — a catalogue row with resource USBSerialPort could not be served (the default serial relay needs nothing but pyserial)"
 }
 
 start_bg() {  # name, command...
@@ -99,18 +101,31 @@ cmd_start() {
     mkdir -p "$HP_LG_STATE"
     say "generating the exporter config and places from this machine's USB"
     "$LG_VENV/bin/python3" "$HERE/detect.py" --validate --address "$LG_ADDRESS" --name "$LG_NAME" \
-        --relay-port "$ACR_RELAY_PORT" -o "$HP_LG_STATE"
+        --relay-port "$ACR_RELAY_PORT" --serial-relay-port "$SERIAL_RELAY_PORT" -o "$HP_LG_STATE"
     start_bg coordinator labgrid-coordinator -l "$LG_BIND:$LG_COORD_PORT"
     start_bg exporter labgrid-exporter -c "$LG_BIND:$LG_COORD_PORT" -n "$LG_NAME" \
         --hostname "$LG_ADDRESS" "$HP_LG_STATE/env.yaml"
     start_bg relay "$LG_VENV/bin/python3" "$HERE/acr_relay.py" --listen "$LG_BIND:$ACR_RELAY_PORT" \
         --log "$LOGDIR/relay-calls.log"
+    # one TCP serial relay per console row: the port to open and the port to listen on
+    # come from the generated places.json (report.json's "consoles")
+    "$LG_VENV/bin/python3" - "$HP_LG_STATE/places.json" <<'PYEOF2' > "$HP_LG_STATE/run/serial-relays.txt"
+import json, sys
+for c in json.load(open(sys.argv[1])).get("consoles", []):
+    print(f"{c['group']}|{c['port']}|{c['speed']}|{c['listen_port']}")
+PYEOF2
+    while IFS='|' read -r g port speed lport; do
+        [ -n "${g:-}" ] || continue
+        start_bg "serial-$g" "$LG_VENV/bin/python3" "$HERE/serial_relay.py" --listen "$LG_BIND:$lport" \
+            --port "$port" --speed "$speed" --log "$LOGDIR/serial-$g.log"
+    done < "$HP_LG_STATE/run/serial-relays.txt"
+    [ -s "$HP_LG_STATE/run/serial-relays.txt" ] || say "no console on this machine's USB (no serial relay started)"
     say "waiting for the coordinator at $LG_BIND:$LG_COORD_PORT"
     for _ in $(seq 1 50); do lg places >/dev/null 2>&1 && break; sleep 0.2; done
     lg places >/dev/null || { say "the coordinator does not answer (see $LOGDIR/coordinator.log)"; exit 1; }
     sleep 2
     cmd_places
-    say "instance up: coordinator $LG_BIND:$LG_COORD_PORT, exporter $LG_NAME at $LG_ADDRESS, ACR relay $LG_BIND:$ACR_RELAY_PORT"
+    say "instance up: coordinator $LG_BIND:$LG_COORD_PORT, exporter $LG_NAME at $LG_ADDRESS, ACR relay $LG_BIND:$ACR_RELAY_PORT, serial relays: $(cut -d'|' -f1,4 "$HP_LG_STATE/run/serial-relays.txt" 2>/dev/null | tr '\n' ' ')"
     say "labgrid has no authentication: bind + firewall are the protection — see 'instance.sh firewall'"
 }
 
@@ -138,7 +153,7 @@ EOF
 
 cmd_status() {
     say "processes (tmux $SESSION or pid files under $HP_LG_STATE/run):"
-    for n in coordinator exporter relay; do
+    for n in coordinator exporter relay $(cut -d'|' -f1 "$HP_LG_STATE/run/serial-relays.txt" 2>/dev/null | sed 's/^/serial-/'); do
         pids=$(pids_of "$n" | tr '\n' ' ')
         say "  $n: ${pids:-NOT RUNNING}"
     done
@@ -156,13 +171,12 @@ cmd_stop() {
     if command -v tmux >/dev/null 2>&1 && tmux has-session -t "$SESSION" 2>/dev/null; then
         tmux kill-session -t "$SESSION" && say "tmux session $SESSION killed"
     fi
-    for n in relay exporter coordinator; do
-        f=$HP_LG_STATE/run/$n.pid
-        if [ -f "$f" ]; then
-            pid=$(cat "$f")
-            if kill -0 "$pid" 2>/dev/null; then kill "$pid" && say "stopped $n (pid $pid)"; fi
-            rm -f "$f"
-        fi
+    for f in "$HP_LG_STATE"/run/serial-*.pid "$HP_LG_STATE"/run/relay.pid "$HP_LG_STATE"/run/exporter.pid "$HP_LG_STATE"/run/coordinator.pid; do
+        [ -f "$f" ] || continue
+        n=$(basename "$f" .pid)
+        pid=$(cat "$f")
+        if kill -0 "$pid" 2>/dev/null; then kill "$pid" && say "stopped $n (pid $pid)"; fi
+        rm -f "$f"
     done
     say "stopped. The config and places stay in $HP_LG_STATE; 'instance.sh start' brings it back"
 }
@@ -187,6 +201,14 @@ cmd_firewall() {
         rules+=("ufw allow from $src to $LG_BIND port $ACR_RELAY_PORT proto tcp comment 'labgrid ACR relay (read-only)'")
     done
     [ -n "$LG_VM_SUBNET" ] && rules+=("ufw allow from $LG_VM_SUBNET to $LG_ADDRESS port 32768:60999 proto tcp comment 'labgrid ser2net (RFC2217 console)'")
+    # the TCP serial relays of console rows: fixed ports, from the generated places.json
+    if [ -f "$HP_LG_STATE/places.json" ]; then
+        for lport in $("$LG_VENV/bin/python3" -c 'import json,sys; print(" ".join(str(c["listen_port"]) for c in json.load(open(sys.argv[1])).get("consoles", [])))' "$HP_LG_STATE/places.json" 2>/dev/null); do
+            for src in $hosts ${LG_VM_SUBNET:+$LG_VM_SUBNET}; do
+                rules+=("ufw allow from $src to $LG_BIND port $lport proto tcp comment 'labgrid serial relay (console)'")
+            done
+        done
+    fi
     printf '  %s\n' "${rules[@]}"
     echo "#  default policy must be deny-incoming for an allowlist to mean anything: 'ufw status verbose' shows it;"
     echo "#  this script never changes the default."
@@ -204,7 +226,7 @@ cmd_firewall() {
 cmd_check() {
     need_venv
     "$LG_VENV/bin/python3" "$HERE/detect.py" --address "${LG_ADDRESS:-$(hostname)}" --name "$LG_NAME" \
-        --relay-port "$ACR_RELAY_PORT" --check "$HP_LG_STATE/env.yaml"
+        --relay-port "$ACR_RELAY_PORT" --serial-relay-port "$SERIAL_RELAY_PORT" --check "$HP_LG_STATE/env.yaml"
 }
 
 case "${1:-}" in

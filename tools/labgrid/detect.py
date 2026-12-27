@@ -25,7 +25,12 @@ Rules
     the device attached fills it in.  A place that needs two devices
     (``nfc-bench``) is a placeholder while either is missing;
   * two devices on one row (two readers) get ``-2``, ``-3`` groups and a
-    match pinned to the USB seat (udev ``ID_PATH``).
+    port of their own;
+  * a console row (``"relay": "console"``) is served by the TCP serial
+    relay ``tools/labgrid/serial_relay.py``: ``report.json`` names the port
+    to open and the TCP port to listen on; the read-only ACR relay listens
+    on 20410 (then 20411 …) from ``--relay-port``, consoles from
+    ``--serial-relay-port``.
 
 Usage (on the machine that owns the hardware)::
 
@@ -49,7 +54,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CATALOGUE = os.path.join(HERE, "catalogue.json")
-DEFAULT_RELAY_PORT = 20410
+DEFAULT_RELAY_PORT = 20410     # the read-only ACR relay, one port per reader
+DEFAULT_SERIAL_RELAY_PORT = 20411  # the TCP serial relay of a console row, one port per console
 
 
 # ------------------------------------------------------------------ sysfs
@@ -155,7 +161,8 @@ def _identity_str(dev: dict) -> str:
     return " ".join(f"{k}={v}" for k, v in _identity(dev, seat=False).items())
 
 
-def _resource(row: dict, dev: dict, n: int, address: str, relay_port: int) -> tuple[str, dict]:
+def _resource(row: dict, dev: dict, n: int, address: str, relay_port: int,
+              serial_relay_port: int = DEFAULT_SERIAL_RELAY_PORT) -> tuple[str, dict]:
     """The (class, params) one catalogue row becomes for one attached device."""
     cls = row["resource"]
     params = dict(row.get("resource_params", {}))
@@ -168,8 +175,11 @@ def _resource(row: dict, dev: dict, n: int, address: str, relay_port: int) -> tu
         params.pop("port", None)
         params["match"] = _identity(dev, seat=(n > 1))
     elif cls == "NetworkService":
+        if row.get("relay") == "console" and not dev["ttys"]:
+            raise SystemExit(f"{row['key']}: {dev['vid']}:{dev['pid']} has no tty — not a console")
         params["address"] = address
-        params["port"] = relay_port + n - 1
+        base = serial_relay_port if row.get("relay") == "console" else relay_port
+        params["port"] = base + n - 1
     elif cls == "USBDevice":
         params = {"match": _identity_str(dev)}
     else:
@@ -178,7 +188,7 @@ def _resource(row: dict, dev: dict, n: int, address: str, relay_port: int) -> tu
 
 
 def plan(devices: list[dict], catalogue: dict, *, address: str, relay_port: int,
-         host: str, now: str) -> dict:
+         host: str, now: str, serial_relay_port: int = DEFAULT_SERIAL_RELAY_PORT) -> dict:
     """Pure: the exporter groups, the places and the report for a device list."""
     found: dict[str, list[dict]] = {r["key"]: [] for r in catalogue["devices"]}
     unclaimed: dict[str, dict] = {}
@@ -195,7 +205,7 @@ def plan(devices: list[dict], catalogue: dict, *, address: str, relay_port: int,
     places: dict[str, dict] = {}
     feeds: dict[str, set[str]] = {}
     missing: list[str] = []
-    seats: dict[str, int] = {}
+    consoles: list[dict] = []   # the TCP serial relays instance.sh has to run
     for row in catalogue["devices"]:
         devs = found[row["key"]]
         for pname, pcom in row["places"].items():
@@ -206,7 +216,11 @@ def plan(devices: list[dict], catalogue: dict, *, address: str, relay_port: int,
             continue
         for n, dev in enumerate(devs, 1):
             g = f"{row['group']}-{n}" if len(devs) > 1 and n > 1 else row["group"]
-            cls, params = _resource(row, dev, n, address, relay_port)
+            cls, params = _resource(row, dev, n, address, relay_port, serial_relay_port)
+            if cls == "NetworkService" and row.get("relay") == "console" and dev["ttys"]:
+                consoles.append({"group": g, "key": row["key"], "speed": params.get("speed", 115200),
+                                 "port": dev["by_id"][0] if dev["by_id"] else dev["ttys"][0],
+                                 "listen_port": params["port"]})
             note = f"{row['key']} ({row['role']}): {_describe(dev)}"
             if len(devs) > 1:
                 # several on one row: each group is its own (by-id path, relay port,
@@ -215,7 +229,6 @@ def plan(devices: list[dict], catalogue: dict, *, address: str, relay_port: int,
             groups[g] = {"_comment": note, cls: params}
             for pname in row["places"]:
                 places[pname]["matches"].append(f"*/{g}/{cls}")
-            seats[row["key"]] = seats.get(row["key"], 0) + 1
 
     for key, dev in unclaimed.items():
         vid, pid = key.split(":")
@@ -251,6 +264,7 @@ def plan(devices: list[dict], catalogue: dict, *, address: str, relay_port: int,
             "missing": missing,
             "unclaimed": [_describe(d) for d in unclaimed.values()],
             "placeholders": placeholders,
+            "consoles": consoles,
         },
     }
 
@@ -361,6 +375,8 @@ def main() -> int:
     ap.add_argument("--name", default="labgrid", help="exporter name (default: labgrid)")
     ap.add_argument("--relay-port", type=int, default=DEFAULT_RELAY_PORT,
                     help=f"first APDU-relay port; one per reader (default {DEFAULT_RELAY_PORT})")
+    ap.add_argument("--serial-relay-port", type=int, default=DEFAULT_SERIAL_RELAY_PORT,
+                    help=f"first TCP serial-relay port; one per console (default {DEFAULT_SERIAL_RELAY_PORT})")
     ap.add_argument("--check", metavar="FILE", help="compare with this env.yaml instead of writing; exit 1 on drift")
     ap.add_argument("--validate", action="store_true", help="load the result through labgrid's exporter parser")
     ap.add_argument("--json", action="store_true", help="print report.json on stdout")
@@ -371,7 +387,7 @@ def main() -> int:
     host = socket.gethostname()
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     p = plan(usb_devices(), catalogue, address=a.address or host, relay_port=a.relay_port,
-             host=host, now=now)
+             serial_relay_port=a.serial_relay_port, host=host, now=now)
     header = [
         "GENERATED FILE — regenerate, do not hand-edit.",
         "by tools/labgrid/detect.py (Amperstrand/cashu-nfc-matrix) from tools/labgrid/catalogue.json",
@@ -416,7 +432,8 @@ def main() -> int:
             f.write(env)
         with open(os.path.join(a.out, "places.json"), "w") as f:
             json.dump({"generated": now, "host": host, "exporter": a.name,
-                       "address": p["report"]["address"], "places": p["places"]}, f, indent=2)
+                       "address": p["report"]["address"], "places": p["places"],
+                   "consoles": p["report"]["consoles"]}, f, indent=2)
             f.write("\n")
         with open(os.path.join(a.out, "report.json"), "w") as f:
             json.dump(rep, f, indent=2)

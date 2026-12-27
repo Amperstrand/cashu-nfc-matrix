@@ -57,18 +57,18 @@ def test_full_bench(detect, catalogue):
     p = run(detect, catalogue, [NUCULA, ACR, PHONE, dev("1d6b", "0002", cls="09")])
     g = p["groups"]
     assert set(g) == {"nucula-c3", "acr1252", "phone"}
-    assert g["nucula-c3"]["USBSerialPort"] == {
-        "speed": 115200,
-        "match": {"ID_VENDOR_ID": "303a", "ID_MODEL_ID": "1001",
-                  "ID_SERIAL_SHORT": "90:DA:72:9A:50:18"}}
-    assert BY_ID in g["nucula-c3"]["_comment"]  # the path the bench host opens locally
+    assert g["nucula-c3"]["NetworkService"] == {
+        "username": "nucula-console", "speed": 115200, "port": 20411, "address": "192.0.2.10"}
+    assert BY_ID in g["nucula-c3"]["_comment"]  # the path the relay opens on the host
+    assert p["report"]["consoles"] == [{"group": "nucula-c3", "key": "nucula-c3", "speed": 115200,
+                                        "port": BY_ID, "listen_port": 20411}]
     assert g["acr1252"]["NetworkService"] == {"username": "acr-relay", "port": 20410,
                                               "address": "192.0.2.10"}
     assert g["phone"]["USBDevice"]["match"] == "ID_VENDOR_ID=04e8 ID_MODEL_ID=6860 ID_SERIAL_SHORT=RF8NB01ZYAH"
-    assert place(p, "nucula-c3")["matches"] == ["*/nucula-c3/USBSerialPort"]
+    assert place(p, "nucula-c3")["matches"] == ["*/nucula-c3/NetworkService"]
     assert place(p, "acr1252")["matches"] == ["*/acr1252/NetworkService"]
     assert place(p, "nfc-bench")["matches"] == ["*/acr1252/NetworkService",
-                                               "*/nucula-c3/USBSerialPort"]
+                                               "*/nucula-c3/NetworkService"]
     assert place(p, "phone")["matches"] == ["*/phone/USBDevice"]
     r = p["report"]
     assert r["missing"] == [] and r["unclaimed"] == [] and r["placeholders"] == []
@@ -78,7 +78,8 @@ def test_full_bench(detect, catalogue):
 def test_absent_devices_leave_placeholder_places(detect, catalogue):
     p = run(detect, catalogue, [NUCULA])
     assert set(p["groups"]) == {"nucula-c3"}
-    assert place(p, "nucula-c3")["matches"] == ["*/nucula-c3/USBSerialPort"]
+    assert place(p, "nucula-c3")["matches"] == ["*/nucula-c3/NetworkService"]
+    assert p["report"]["consoles"][0]["listen_port"] == 20411
     for name in ("acr1252", "nfc-bench", "phone"):
         assert place(p, name)["matches"] == [], name
         assert place(p, name)["comment"].startswith("PLACEHOLDER:")
@@ -112,8 +113,7 @@ def test_the_serial_pins_the_row(detect, catalogue):
 def test_two_readers_get_their_own_group_and_port(detect, catalogue):
     second = dict(ACR, seat="pci-0000:00:14.0-usb-0:7")
     two_boards = run(detect, catalogue, [NUCULA, dict(NUCULA, seat="pci-0000:00:14.0-usb-0:5")])
-    assert two_boards["groups"]["nucula-c3-2"]["USBSerialPort"]["match"]["ID_PATH"] == \
-        "pci-0000:00:14.0-usb-0:5"
+    assert two_boards["groups"]["nucula-c3-2"]["NetworkService"]["port"] == 20412
     p = run(detect, catalogue, [ACR, second])
     assert p["groups"]["acr1252"]["NetworkService"]["port"] == 20410
     assert p["groups"]["acr1252-2"]["NetworkService"]["port"] == 20411
@@ -132,9 +132,8 @@ def test_env_yaml_round_trips(detect, catalogue):
     text = detect.render_env(p["groups"], ["GENERATED", "generated: 2026-12-27T00:00:00Z"])
     yaml = pytest.importorskip("yaml")
     data = yaml.safe_load(text)
-    assert data["nucula-c3"]["USBSerialPort"]["match"] == {
-        "ID_VENDOR_ID": "303a", "ID_MODEL_ID": "1001", "ID_SERIAL_SHORT": "90:DA:72:9A:50:18"}
-    assert "speed" not in data["nucula-c3"]["USBSerialPort"]["match"]
+    assert data["nucula-c3"]["NetworkService"] == {
+        "username": "nucula-console", "speed": 115200, "port": 20411, "address": "192.0.2.10"}
     assert data["acr1252"]["NetworkService"]["port"] == 20410
     assert all(not ln or ln.startswith("#") or ln.startswith(" ") or ln.rstrip().endswith(":")
                for ln in text.splitlines()), "a '#' line would be a Jinja statement"
@@ -176,16 +175,29 @@ def test_catalogue_names_the_three_bench_devices(catalogue):
 
 def test_static_tokens_carry_their_match_as_a_string(detect, catalogue):
     """2026-12-27, found by running labgrid 26.0's exporter: a static token's
-    params go to the coordinator as protobuf map values — scalars only — so a
+    params go to the coordinator as protobuf map values - scalars only - so a
     mapping match kills the export; an exported class builds its resource
     locally and needs the mapping."""
-    p = run(detect, catalogue, [NUCULA, PHONE])
-    assert isinstance(p["groups"]["phone"]["USBDevice"]["match"], str)
-    assert isinstance(p["groups"]["nucula-c3"]["USBSerialPort"]["match"], dict)
     pytest.importorskip("labgrid")
-    good = detect.render_env(p["groups"], ["GENERATED"])
+    import copy
+
+    token = run(detect, catalogue, [PHONE])
+    assert isinstance(token["groups"]["phone"]["USBDevice"]["match"], str)
+    # a catalogue row may still ask for labgrid's own serving of a serial port
+    alt = copy.deepcopy(catalogue)
+    for r in alt["devices"]:
+        if r["key"] == "nucula-c3":
+            r.update(resource="USBSerialPort", resource_params={"speed": 115200})
+            r.pop("relay", None)
+    served = run(detect, alt, [NUCULA])
+    match = served["groups"]["nucula-c3"]["USBSerialPort"]["match"]
+    assert isinstance(match, dict) and match["ID_SERIAL_SHORT"] == "90:DA:72:9A:50:18"
+    assert served["report"]["consoles"] == []  # nothing for instance.sh to relay
+    good = detect.render_env({**token["groups"], **served["groups"]}, ["GENERATED"])
     assert detect.validate_labgrid(good)[0] == []
     bad = good.replace("match: 'ID_VENDOR_ID=04e8 ID_MODEL_ID=6860 ID_SERIAL_SHORT=RF8NB01ZYAH'",
                        "match:\n      ID_VENDOR_ID: '04e8'")
     problems, _ = detect.validate_labgrid(bad)
     assert problems and "cannot be sent to the coordinator" in problems[0]
+
+

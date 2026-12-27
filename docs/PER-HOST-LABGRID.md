@@ -19,7 +19,7 @@ available in a secure way."*
 | Hardware it owns | the Amperstrand nucula C3 (USB-Serial/JTAG console) and the ACS ACR1252U (NFC reader), both on its USB since 2026-12-27; the Samsung S20 FE joins later (a catalogue row is waiting) |
 | labgrid | 26.0, one coordinator + one exporter + one relay per machine, **not** ai-legion's coordinator |
 | Places | `nucula-c3` (console), `acr1252` (reader), `nfc-bench` (both — one lease for a bench cell), `phone` (placeholder until the phone is on the USB), `unclaimed-<vid>-<pid>` for anything else plugged in |
-| Code | `tools/labgrid/` in this repo: `catalogue.json`, `detect.py`, `acr_relay.py`, `instance.sh`, `run_cells.sh`, `vm_cells.sh`, `apply_env.py` |
+| Code | `tools/labgrid/` in this repo: `catalogue.json`, `detect.py`, `acr_relay.py`, `serial_relay.py`, `instance.sh`, `run_cells.sh`, `vm_cells.sh`, `apply_env.py` |
 
 ## 2. The decision: relay, not passthrough
 
@@ -28,7 +28,7 @@ instance**; nothing is passed through to a VM.
 
 | Path | How | Why not the alternative |
 |---|---|---|
-| nucula console | exporter resource **`USBSerialPort`** (identity match on VID:PID + iSerial). labgrid starts **ser2net** (RFC2217) when the place is acquired; the client reads `host`/`port` from `labgrid-client env` and opens `rfc2217://host:port` with pyserial (`NUCULA_CONSOLE_PORT`) | USB passthrough needs hypervisor support, root, and detaches the device from the host; the bench code would then need the device locally anyway |
+| nucula console | **TCP serial relay** `tools/labgrid/serial_relay.py` on the host, exported as a **`NetworkService`** (fixed port 20411). It opens the by-id port exactly as the bench host does (DTR/RTS cleared before the open, 115200 8N1 — same reset, same boot); the client reads `address`/`port` from `labgrid-client env` and opens `socket://address:port` with pyserial (`NUCULA_CONSOLE_PORT`). The port is opened on connect and closed on disconnect: an idle relay holds nothing. A catalogue row can instead say `USBSerialPort` to let labgrid serve it with ser2net (RFC2217, `rfc2217://…`) — not the default: it needs `ser2net`, opens a port chosen at acquire time (a whole range to allow through a firewall), and its modem-line acknowledgement could not be verified on a real tty from the bench this was written on | USB passthrough needs hypervisor support, root, and detaches the device from the host; the bench code would then need the device locally anyway |
 | ACR1252U | **`NetworkService`** pointing at `tools/labgrid/acr_relay.py` on the host (pyscard + pcscd there). The VM runs `bench/acr_backend.py`, which has the same `SCard*` call shapes as pyscard, over one TCP session (`ACR_RELAY`) | the reader stays on the host's pcscd; the relay enforces the bench's READ-ONLY rule on the wire, for every client |
 | phone | a token place only (`USBDevice`, static presence) — adb runs on the host, as on ai-legion | no change to the phone rules: never sleep a phone, never type a PIN |
 
@@ -54,9 +54,10 @@ once; runs `detect.py --validate`, which walks the USB (sysfs) and writes
 - `places.json` — the places with their match patterns,
 - `report.json` — found / missing / unclaimed,
 
-starts the three processes (tmux session `lg-<name>`, windows
-`coordinator`, `exporter`, `relay`; logs in `$HP_LG_STATE/log/`), and
-creates the places and their matches on the coordinator (idempotent).
+starts the processes (tmux session `lg-<name>`, windows `coordinator`,
+`exporter`, `relay` — the read-only ACR relay — and one `serial-<group>`
+per console on the USB; logs in `$HP_LG_STATE/log/`), and creates the
+places and their matches on the coordinator (idempotent).
 
 Nothing else is written by hand. The catalogue (`tools/labgrid/catalogue.json`)
 is the only edited file: a device gets a row (VID:PID, optional iSerial,
@@ -81,8 +82,8 @@ What protects this instance, in order of importance:
 
    | source | → target |
    |---|---|
-   | the CI VM subnet (when VMs sit on a bridge) | coordinator 20408, ACR relay 20410, and the ser2net ports labgrid picks at acquire time (32768–60999) |
-   | the ops hosts (ai-legion, ai-legion-small) | coordinator 20408, ACR relay 20410 |
+   | the CI VM subnet (when VMs sit on a bridge) | coordinator 20408, ACR relay 20410, the console relay 20411 (+1 per console) — and, only for a `USBSerialPort` row, the ser2net ports labgrid picks at acquire time (32768–60999) |
+   | the ops hosts (ai-legion, ai-legion-small) | coordinator 20408, ACR relay 20410, the console relay 20411 |
 
    The default incoming policy must be deny for an allowlist to mean
    anything; the script reports it and never changes it. With a loopback
@@ -95,6 +96,8 @@ What protects this instance, in order of importance:
    CE-write wedge class) are refused before the reader. One session at a
    time; a dropped connection releases the card; a failed PC/SC call
    carries no data. `--allow INS` widens the list on purpose and is logged.
+   The console relay is read-write by nature (a console) and holds the port
+   only while one client is connected; a second client gets `busy`.
 5. **Signed leases**: every acquire is made as
    `LG_USERNAME='<repo>#<issue>~est=<t>~<slug>'` (house convention), so
    `labgrid-client who` names the lane. **No slash in it** — labgrid 26.0
@@ -158,6 +161,13 @@ names and the bench flock — `evidence/2026-12-27-hp-labgrid/`:
   under a slash-free signed lease, `env`, a second user refused, release;
 - the relay against a real pcscd: readers listed, a card connected, the
   write and proprietary APDUs refused;
+- the console over the TCP serial relay, end to end against a fake board
+  on a PTY pair: `NuculaConsole` opens `socket://…`, sees the prompt after
+  1.1 s, `status` parses, `selftest` answers "self-tests PASSED"; an absent
+  board fails in 3 s with the reason in the boot tail
+  (`evidence/2026-12-27-hp-labgrid/serial-relay-pty-run.txt`);
+- `instance.sh start`, `status`, `check` (drift tripwire: "same as …") and
+  `stop` on the relay default; the firewall print with the console port;
 - the VM path: `run_cells.sh` boots the Debian cloud VM, it reaches the
   host's coordinator as a labgrid client, acquires, runs cell 1, releases
   (timings in `evidence/2026-12-27-hp-labgrid/local-vm-run/`).
@@ -167,9 +177,11 @@ names and the bench flock — `evidence/2026-12-27-hp-labgrid/`:
 ops-host key was refused, see `evidence/2026-12-27-hp-labgrid/hp-access.txt`):
 
 - that the two boards are on the HP's USB (`detect.py` run there),
-- ser2net's RFC2217 server on the real nucula tty (on a PTY stand-in it
-  answered the Telnet negotiation but not the modem-line request a PTY
-  cannot satisfy — `rfc2217-pty-probe.txt`),
+- the console relay on the real nucula tty (proven only against a fake
+  board on a PTY; the open/reset behaviour it relies on is the one the bench
+  host has used since 2026-12-26), and ser2net's RFC2217 serving on a real
+  tty (the alternative; on a PTY stand-in it answered the Telnet negotiation
+  but not the modem-line request a PTY cannot satisfy — `rfc2217-pty-probe.txt`),
 - cells 2–4 on the physical boards, the firewall `--apply` (root), the
   workflow (no runner).
 
@@ -185,7 +197,9 @@ The first run on the HP is therefore: `instance.sh start` → read
   *string*. An exported class builds its resource locally: its match is a
   *mapping*. The generator emits both forms; `--validate` checks both paths.
 - Only `USBSerialPort`/`RawSerialPort` are served remotely (ser2net, started
-  on acquire — which **opens the port and resets the nucula**).
+  on acquire — which **opens the port and resets the nucula**); a
+  `NetworkService` is the one stock resource that carries a host + fixed
+  port to a client — which is why both relays are exported that way.
 - `LG_STATE` and `LG_INITIAL_STATE` are labgrid-client's own variables
   (strategy state); this tooling uses `HP_LG_STATE`.
 - `labgrid-exporter` takes `-c HOST:PORT`, `labgrid-client` takes `-x`.

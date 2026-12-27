@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """apply_env.py — turn ``labgrid-client -p <place> env`` into the two variables the cells read.
 
-    NUCULA_CONSOLE_PORT=rfc2217://<host>:<port>   the exporter's ser2net (a NetworkSerialPort)
-    ACR_RELAY=<address>:<port>                   the read-only APDU relay (a NetworkService,
+    NUCULA_CONSOLE_PORT=socket://<address>:<port>  the host's TCP serial relay (a NetworkService,
+                                                 username ``nucula-console``); rfc2217:// when
+                                                 the console is served as a NetworkSerialPort
+    ACR_RELAY=<address>:<port>                    the read-only APDU relay (a NetworkService,
                                                  username ``acr-relay``)
 
     labgrid-client -p nfc-bench env | python3 tools/labgrid/apply_env.py
@@ -16,6 +18,7 @@ from __future__ import annotations
 import sys
 
 RELAY_USER = "acr-relay"
+CONSOLE_USER = "nucula-console"
 
 
 def from_env_yaml(text: str) -> dict[str, str]:
@@ -31,6 +34,8 @@ def from_env_yaml(text: str) -> dict[str, str]:
                 params = params or {}
                 if cls == "NetworkSerialPort" and "NUCULA_CONSOLE_PORT" not in out:
                     out["NUCULA_CONSOLE_PORT"] = f"rfc2217://{params['host']}:{params['port']}"
+                elif cls == "NetworkService" and params.get("username") == CONSOLE_USER:
+                    out.setdefault("NUCULA_CONSOLE_PORT", f"socket://{params['address']}:{params['port']}")
                 elif cls == "NetworkService" and params.get("username") == RELAY_USER:
                     out["ACR_RELAY"] = f"{params['address']}:{params['port']}"
     return out

@@ -1,0 +1,15 @@
+resolve_port() -> socket://127.0.0.1:20751
+open: prompt after 1.11s; boot_log=b'I (999) nucula: still waiting\r\nnucula> '
+status -> {'nfc': 'idle', 'heap': '91000'}
+selftest -> 'self-tests PASSED'
+watch -> []
+VERDICT: NuculaConsole drove the (fake) board through the TCP serial relay with pyserial socket://
+
+2026-12-27T13:13:23 serial-relay listening on 127.0.0.1:20751 for /tmp/opencode/nightshift/hp/sockrelay/ttyA at 115200n81 (present)
+2026-12-27T13:13:25 session from 127.0.0.1: opened /tmp/opencode/nightshift/hp/sockrelay/ttyA at 115200
+2026-12-27T13:13:27 session ended (client closed); port closed
+
+# absent board (relay on 127.0.0.1:20752 for /dev/serial/by-id/usb-Espressif_absent):
+ConsoleError after 3.3s: b'serial-relay: port /dev/serial/by-id/usb-Espressif_absent is not present\n\n[SerialException: read failed: socket disconnected]'
+# stand-in: socat PTY pair (no bench device touched); the fake board prints its banner until first input,
+# because a real board prints BECAUSE the port opens. instance.sh starts one relay per console row.

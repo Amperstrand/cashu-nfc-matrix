@@ -33,9 +33,11 @@ never run two of these against the board at once.
 
 Where the port is: the by-id path above on the bench host (ai-legion-small);
 on any other machine — a VM that acquired the place from the host's labgrid —
-any pyserial URL, from ``--port`` or ``NUCULA_CONSOLE_PORT``: the exporter
-serves the console as RFC2217 (``rfc2217://host:port``, host and port from
-``labgrid-client env``).  Opening it resets the chip either way.
+any pyserial URL, from ``--port`` or ``NUCULA_CONSOLE_PORT``: the host's TCP
+serial relay (``socket://address:port``, tools/labgrid/serial_relay.py, address
+and port from ``labgrid-client env``), or RFC2217 (``rfc2217://host:port``)
+when the console is served as a labgrid serial port instead.  Opening it
+resets the chip either way.
 """
 from __future__ import annotations
 
@@ -104,14 +106,18 @@ class NuculaConsole:
         self.ser = s
         buf = b""
         t0 = time.monotonic()
-        while time.monotonic() - t0 < self.boot_timeout:
-            chunk = s.read(4096)
-            if chunk:
-                buf += chunk
-                if PROMPT in buf:  # seen anywhere: async log lines may follow it at once
-                    break
-            else:
-                time.sleep(0.02)
+        try:
+            while time.monotonic() - t0 < self.boot_timeout:
+                chunk = s.read(4096)
+                if chunk:
+                    buf += chunk
+                    if PROMPT in buf:  # seen anywhere: async log lines may follow it at once
+                        break
+                else:
+                    time.sleep(0.02)
+        except serial.SerialException as e:
+            # the far end went away (a relay that closed, a socket that dropped)
+            buf += f"\n[{type(e).__name__}: {e}]".encode()
         self.boot_log = buf
         self.log += buf
         if PROMPT not in buf:

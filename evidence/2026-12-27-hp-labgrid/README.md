@@ -12,7 +12,8 @@ names and the bench flock held.
 | `detect-ai-legion-small.txt` | `tools/labgrid/detect.py --validate` on a real host: the generated exporter config, placeholders and unclaimed devices |
 | `labgrid-loopback-run.txt` | `instance.sh start/status`; acquire under a signed lease, `env`, a second user refused, release; the slash-in-lease finding |
 | `relay-real-pcscd.txt` | `acr_relay.py` against a real pcscd: readers, connect, write and proprietary APDUs refused |
-| `rfc2217-pty-probe.txt` | how far the console-over-RFC2217 path was proven without the board, and what to verify first on the HP |
+| `serial-relay-pty-run.txt` | the DEFAULT console path: `NuculaConsole` over `socket://` through `serial_relay.py` against a fake board (prompt 1.1 s, `status`, `selftest`); an absent board fails in 3 s with the reason |
+| `rfc2217-pty-probe.txt` | the alternative (labgrid's ser2net/RFC2217 serving): how far it was proven without the board, and what to verify first on the HP |
 | `firewall-print-loopback-bind.txt`, `firewall-print-hp-lan-bind.txt` | the allowlist `instance.sh firewall` prints for the two bind modes (nothing was applied) |
 | `unit-tests.txt` | `python3 -m pytest tools/labgrid/tests suites/test_nucula_console_parse.py -q` |
 | `local-vm-run/` | `run_cells.sh --place phone` on ai-legion-small: the qemu line (`vm-launch.txt`), boot and provision times, the VM's acquire/env/who/release and cell outputs |

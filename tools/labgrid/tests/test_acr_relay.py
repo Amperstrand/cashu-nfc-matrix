@@ -214,3 +214,49 @@ def test_a_url_port_is_built_by_pyserial(console_mod, monkeypatch):
     assert "open" in calls
     con.close()
     assert calls[-1] == "close"
+
+
+# ------------------------------------------------------------------ labgrid env -> variables
+
+
+@pytest.fixture(scope="module")
+def apply_env_mod():
+    spec = importlib.util.spec_from_file_location("lg_apply_env", os.path.join(TOOLS, "apply_env.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+ENV_YAML = """targets:
+  nfc-bench:
+    resources:
+    - NetworkService:
+        address: 192.0.2.10
+        port: 20411
+        username: nucula-console
+    - NetworkService:
+        address: 192.0.2.10
+        port: 20410
+        username: acr-relay
+"""
+
+
+def test_env_yaml_becomes_the_two_variables(apply_env_mod):
+    got = apply_env_mod.from_env_yaml(ENV_YAML)
+    assert got == {"NUCULA_CONSOLE_PORT": "socket://192.0.2.10:20411", "ACR_RELAY": "192.0.2.10:20410"}
+    served = ENV_YAML.replace("NetworkService:\n        address: 192.0.2.10\n        port: 20411\n        username: nucula-console",
+                              "NetworkSerialPort:\n        host: 192.0.2.10\n        port: 40001\n        speed: 115200")
+    got = apply_env_mod.from_env_yaml(served)
+    assert got["NUCULA_CONSOLE_PORT"] == "rfc2217://192.0.2.10:40001" and got["ACR_RELAY"] == "192.0.2.10:20410"
+
+
+def test_a_place_without_both_boards_is_named_not_guessed(apply_env_mod):
+    half = ENV_YAML.split("    - NetworkService:\n        address: 192.0.2.10\n        port: 20410")[0]
+    assert apply_env_mod.from_env_yaml(half) == {"NUCULA_CONSOLE_PORT": "socket://192.0.2.10:20411"}
+    import subprocess
+    import sys
+
+    r = subprocess.run([sys.executable, os.path.join(TOOLS, "apply_env.py")], input=half,
+                       capture_output=True, text=True)
+    assert r.returncode == 3 and "ACR_RELAY" in r.stderr          # names what is missing
+    assert "export NUCULA_CONSOLE_PORT=socket://192.0.2.10:20411" in r.stdout

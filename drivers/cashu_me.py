@@ -323,6 +323,35 @@ class CashuMeDriver:
             raise DriverError(f"mint failed: {r.stdout[-150:]}")
         return open(out).read().strip()
 
+    def receive_token(self, token: str, timeout_s: float = 40.0) -> int:
+        """Redeem a cashuA/B token typed into the Receive sheet (no NFC).
+
+        Verified on cashu.me 1.0, 2026-12-27: the sheet's token field takes the
+        string via `input text` (517-535 chars arrived intact, measured with a
+        dummy first; AGENTS.md's ~400-char truncation did not reproduce on
+        ai-legion-small), the app shows a "Receive Ecash" confirmation (amount,
+        fee, mint), then "Payment received". The caller verifies the amount by
+        balance delta. Returns the net sats shown on the result screen."""
+        self.open_receive_sheet()
+        e = ui.find(ui.dump(self.serial), cls="EditText")
+        if e is None:
+            raise DriverError("receive sheet token field not found")
+        ui.tap_node(self.serial, e)
+        time.sleep(0.6)
+        ui.adb(self.serial, "shell", "input", "text", token.replace(" ", "%s"))
+        ui.wait_for(self.serial, text="Receive Ecash", timeout=timeout_s)
+        ui.wait_for(self.serial, text="Mint", timeout=10)
+        btn = ui.wait_for(self.serial, text="Receive", timeout=10)  # exact: the button, not the title
+        ui.tap_node(self.serial, btn)
+        ui.wait_for(self.serial, contains="Payment received", timeout=timeout_s)
+        time.sleep(1.0)
+        txt = ui.screen_text(self.serial)
+        net = max(int(m.replace(",", "")) for m in re.findall(r"₿([\d,]+)", txt))
+        ui.tap_text(self.serial, "Done", timeout=10)
+        time.sleep(1.5)
+        self.go_home()
+        return net
+
     # ---------- wallet lifecycle ----------
 
     def wipe(self, setup_mint: str | None = "https://testnut.cashu.space") -> None:

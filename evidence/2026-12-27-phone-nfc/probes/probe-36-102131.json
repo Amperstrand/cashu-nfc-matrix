@@ -1,0 +1,44 @@
+{
+ "started_utc": "2026-12-27T10:21:31Z",
+ "phone": {
+  "adb_state": "device",
+  "nfc_state": "on",
+  "nfc_screen_state": "ON_UNLOCKED",
+  "keyguard_showing": "false",
+  "keyguard_secure": "true",
+  "lock_credential": "Pin",
+  "sleep_is_safe": "no"
+ },
+ "board": {
+  "status": {
+   "wifi": "connected",
+   "nfc": "off",
+   "heap": "140544 bytes free",
+   "unit": "sat (default)",
+   "mints": "2/3",
+   "[0] http": "//192.168.13.221:3338",
+   "active": "017bc604aaa08e9b58804bdd552286f15d75ebdaa3d1bccc2a52fc7406b4040fda (sat, 32 keys)",
+   "keysets": "3",
+   "proofs": "0",
+   "[1] https": "//testnut.cashu.space"
+  },
+  "nfc_ready_wait_s": 3.2,
+  "nfc_at_present": "idle",
+  "present": "presenting URL via NFC (41 bytes, 120s): https://example.com/?p=nucula-geometry-probe",
+  "stop": "nfc stopped"
+ },
+ "nucula_log": [
+  "I (23490) nfc: reader removed (type=3/discovery reason=2/rf_loss)",
+  "I (23809) nfc: reader detected (proto=0x04 mode=0x80)"
+ ],
+ "phone_logcat": [],
+ "acr_atrs": [
+  "3b 83 80 01 80 77 80 75"
+ ],
+ "acr_error": "",
+ "verdict": {
+  "reader_in_field": true,
+  "coupled_to": "acr1252",
+  "one_line": "a reader activated the nucula tag; coupled to: acr1252"
+ }
+}

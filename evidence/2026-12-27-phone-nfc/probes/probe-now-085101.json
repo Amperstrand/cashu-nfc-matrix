@@ -1,0 +1,62 @@
+{
+ "started_utc": "2026-12-27T08:51:01Z",
+ "phone": {
+  "adb_state": "device",
+  "nfc_state": "on",
+  "nfc_screen_state": "ON_UNLOCKED",
+  "keyguard_showing": "false",
+  "keyguard_secure": "true",
+  "lock_credential": "Pin",
+  "sleep_is_safe": "no"
+ },
+ "board": {
+  "status": {
+   "wifi": "connected",
+   "nfc": "off",
+   "heap": "120920 bytes free",
+   "unit": "sat (default)",
+   "mints": "2/3",
+   "[0] http": "//192.168.13.221:3338",
+   "active": "017bc604aaa08e9b58804bdd552286f15d75ebdaa3d1bccc2a52fc7406b4040fda (sat, 32 keys)",
+   "keysets": "3",
+   "proofs": "0",
+   "[1] https": "//testnut.cashu.space"
+  },
+  "present": "error: NFC not available",
+  "stop": "nfc stopped"
+ },
+ "nucula_log": [
+  "I (5764) nfc: PN7160 ready"
+ ],
+ "phone_logcat": [
+  "12-27 09:51:10.205 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(809)] sendDeactivateSleepCmdForReselect: deactivate to sleep",
+  "12-27 09:51:10.262 D/NativeNfcTag( 1966): Check NDEF Failed - status = 3",
+  "12-27 09:51:10.270 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(809)] sendDeactivateSleepCmdForReselect: deactivate to sleep",
+  "12-27 09:51:11.314 E/libnfc_nci( 1966): [ERROR:NfcTag.cpp(1785)] NfcTag::connectionEventHandler: NDEF detection timed out",
+  "12-27 09:51:11.314 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(1711)] nativeNfcTag_doCheckNdefResult: unknown status=0xB2",
+  "12-27 09:51:11.314 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(1843)] nativeNfcTag_doCheckNdef: Retry reSelect() for resolving doCheckNdef timeout",
+  "12-27 09:51:11.315 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(809)] sendDeactivateSleepCmdForReselect: deactivate to sleep",
+  "12-27 09:51:11.377 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(214)] nativeNfcTag_abortWaits: Skip setting sCurrentTagInfos (sWaiting : 0x1)",
+  "12-27 09:51:11.377 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(833)] reSendDeactivateCmdForErrorProcessing: waiting for Card to be activated",
+  "12-27 09:51:11.377 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(839)] reSendDeactivateCmdForErrorProcessing: deactivate to sleep (retry = 0)",
+  "12-27 09:51:11.677 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(848)] reSendDeactivateCmdForErrorProcessing: timeout waiting for deactivate",
+  "12-27 09:51:11.678 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(839)] reSendDeactivateCmdForErrorProcessing: deactivate to sleep (retry = 1)",
+  "12-27 09:51:11.978 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(848)] reSendDeactivateCmdForErrorProcessing: timeout waiting for deactivate",
+  "12-27 09:51:11.978 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(839)] reSendDeactivateCmdForErrorProcessing: deactivate to sleep (retry = 2)",
+  "12-27 09:51:12.279 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(848)] reSendDeactivateCmdForErrorProcessing: timeout waiting for deactivate",
+  "12-27 09:51:12.279 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(855)] reSendDeactivateCmdForErrorProcessing: retry complete (retry = 3)",
+  "12-27 09:51:12.279 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(1046)] reSelect: tag is not in sleep",
+  "12-27 09:51:12.279 D/NativeNfcTag( 1966): Check NDEF Failed - status = 3",
+  "12-27 09:51:12.279 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(1137)] nativeNfcTag_doReconnect: tag already deactivated",
+  "12-27 09:51:12.280 E/libnfc_nci( 1966): [ERROR:NativeNfcTag.cpp(1227)] nativeNfcTag_doDisconnect: tag already deactivated"
+ ],
+ "acr_atrs": [
+  "3b 81 80 01 80 80"
+ ],
+ "acr_error": "",
+ "verdict": {
+  "reader_in_field": false,
+  "coupled_to": "none",
+  "one_line": "no reader activated the nucula tag in 30s: the board sits in nobody's field"
+ }
+}

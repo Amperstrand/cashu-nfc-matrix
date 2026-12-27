@@ -260,6 +260,31 @@ class CashuMeDriver:
         ui.tap_text(self.serial, "Continue", timeout=10)
         time.sleep(4)
 
+    # ---------- payer side over NFC (phone reads a request from a tag) ----------
+
+    def open_send_tap(self) -> None:
+        """Wallet home -> Send sheet -> Tap: the 'Contactless' screen ("Hold
+        the phone near an NFC payment tag.") with NFC reader mode ON.
+        Verified on cashu.me 1.0, 2026-12-27 (dumpsys nfc mEnableReader: true).
+        What the app does once a NUT-18 tag is read is NOT yet verified on the
+        bench (see pay_request_over_nfc)."""
+        self.go_home()
+        ui.tap_text(self.serial, "Send", timeout=10)
+        ui.wait_for(self.serial, text="Address, invoice, or Cashu Request", timeout=10)
+        self.tap_button_above("Tap")
+        ui.wait_for(self.serial, text="Contactless", timeout=15)
+        for _ in range(10):
+            if "mEnableReader: true" in ui.adb(self.serial, "shell", "dumpsys", "nfc"):
+                return
+            time.sleep(0.5)
+        raise DriverError("Contactless screen is up but reader mode is off")
+
+    def pay_request_over_nfc(self, timeout_s: float = 60.0) -> dict:
+        """With the Contactless screen up and a NUT-18 tag in the field: watch
+        the screen through to a result. NOT verified: the nucula board sat in
+        nobody's field on 2026-12-27, so the screens after the read are unknown."""
+        raise NotImplementedError("cashu.me Send->Tap payment: not yet observed on the bench")
+
     # ---------- WalletOps conformance ----------
     id = "cashu_me"
 

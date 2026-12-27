@@ -260,3 +260,96 @@ def test_a_place_without_both_boards_is_named_not_guessed(apply_env_mod):
                        capture_output=True, text=True)
     assert r.returncode == 3 and "ACR_RELAY" in r.stderr          # names what is missing
     assert "export NUCULA_CONSOLE_PORT=socket://192.0.2.10:20411" in r.stdout
+
+
+# ------------------------------------------------------------------ the console relay
+
+
+@pytest.fixture(scope="module")
+def serial_relay_mod():
+    pytest.importorskip("serial")
+    spec = importlib.util.spec_from_file_location("lg_serial_relay", os.path.join(TOOLS, "serial_relay.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class FakeSerial:
+    """What pump() needs of a pyserial port: a fileno for select, read, write, flush."""
+
+    def __init__(self, board_side):
+        self.board = board_side
+        self.board.settimeout(0.2)
+
+    def fileno(self):
+        return self.board.fileno()
+
+    def write(self, data):
+        self.board.sendall(data)
+
+    def flush(self):
+        pass
+
+    def read(self, n):
+        try:
+            return self.board.recv(n)
+        except (socket.timeout, TimeoutError):
+            return b""
+
+
+def test_serial_relay_pumps_both_ways(serial_relay_mod):
+    a, b = socket.socketpair()              # a = the client (a VM's pyserial socket://)
+    port, board = socket.socketpair()       # port = the relay's serial port, board = the device
+    a.settimeout(2)
+    ser = FakeSerial(port)
+
+    def device():
+        buf = b""
+        while b"status\n" not in buf:
+            buf += board.recv(1024)
+        board.sendall(b"nfc: idle\r\nnucula> ")
+
+    t = threading.Thread(target=device)
+    t.start()
+    why = []
+
+    def run():
+        why.append(serial_relay_mod.pump(b, ser, lambda m: None))
+
+    th = threading.Thread(target=run, daemon=True)
+    th.start()
+    a.sendall(b"status\n")
+    got = b""
+    while b"nucula> " not in got:
+        got += a.recv(1024)
+    a.close()                                # the client goes away: the relay ends the session
+    th.join(5)
+    t.join(5)
+    assert got == b"nfc: idle\r\nnucula> "
+    assert why == ["client closed"]
+    for x in (b, port, board):
+        x.close()
+
+
+def test_serial_relay_absent_port_and_busy(serial_relay_mod):
+    pytest.importorskip("serial")
+    got = {}
+    done = threading.Event()
+
+    def run():
+        serial_relay_mod.serve("127.0.0.1:0", "/dev/serial/by-id/usb-Espressif_absent", 115200, quiet=True,
+                               ready=lambda srv: got.setdefault("port", srv.server_address[1]))
+
+    th = threading.Thread(target=run, daemon=True)
+    th.start()
+    for _ in range(300):
+        if "port" in got:
+            break
+        time.sleep(0.01)
+    assert "port" in got
+    c = socket.create_connection(("127.0.0.1", got["port"]), timeout=5)
+    assert c.recv(200).startswith(b"serial-relay: port /dev/serial/by-id/usb-Espressif_absent is not present")
+    c2 = socket.create_connection(("127.0.0.1", got["port"]), timeout=5)  # while the first is held open
+    assert c2.recv(200).startswith(b"serial-relay: busy")
+    c2.close()
+    c.close()

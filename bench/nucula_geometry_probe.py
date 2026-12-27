@@ -37,9 +37,12 @@ sys.path.insert(0, "bench")
 from nucula_console import NuculaConsole  # noqa: E402
 
 PHONE = "RF8NB01ZYAH"
+# Tag-dispatch lines only. A bare "dispatch" matched ViewRootImpl's
+# "dispatchDetachedFromWindow" (2026-12-27: a concurrent wallet test made the
+# verdict say "phone" while the board saw no reader at all).
 PHONE_NFC_PATTERNS = (
-    "NDEF", "NfcDispatcher", "dispatch", "IsoDep", "Ndef ", "ReaderMode",
-    "TAG_DISCOVERED", "NfcTag", "TagDispatch",
+    "NfcDispatcher", "TagDispatch", "dispatchTag", "IsoDep", "Ndef ",
+    "TAG_DISCOVERED", "NfcTag", "NDEF", "ReaderMode",
 )
 
 
@@ -180,12 +183,16 @@ def run_probe(secs: float = 60.0, url: str = "https://example.com/?p=nucula-geom
     rep["acr_error"] = atr.error if atr else None
 
     reader = any("reader detected" in h for h in hits)
-    on_phone = bool(cat and cat.hits)
     on_acr = bool(atr and atr.seen and any(t != "3b 81 80 01 80 80" for t in atr.seen))
-    verdict = [n for n, ok in (("phone", on_phone), ("acr1252", on_acr)) if ok]
+    on_phone = bool(cat and cat.hits)
+    # the board's own "reader detected" is the arbiter: logcat lines alone
+    # (any app's NDEF/NfcDispatcher chatter) never make a coupling verdict
+    verdict = ([n for n, ok in (("phone", on_phone), ("acr1252", on_acr)) if ok]
+               if reader else [])
     rep["verdict"] = {
         "reader_in_field": reader,
-        "coupled_to": "both" if len(verdict) > 1 else (verdict[0] if verdict else "unknown"),
+        "coupled_to": ("both" if len(verdict) > 1 else verdict[0] if verdict
+                       else "unknown" if reader else "none"),
         "one_line": (
             "a reader activated the nucula tag; coupled to: " + ", ".join(verdict or "an unidentified reader")
             if reader else "no reader activated the nucula tag in %.0fs: the board sits in nobody's field" % secs

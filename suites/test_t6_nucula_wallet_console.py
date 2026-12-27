@@ -77,5 +77,5 @@ def test_geometry_verdict_recorded(nucula, evidence_dir):
     rep, _rc = run_probe(secs=45.0, acr=False, phone=True)
     (evidence_dir / "t6-geometry.json").write_text(str(rep))
     v = rep["verdict"]
-    assert v["coupled_to"] in ("phone", "acr1252", "both", "unknown")
+    assert v["coupled_to"] in ("phone", "acr1252", "both", "unknown", "none")
     assert "error" not in rep["board"], rep["board"].get("error")

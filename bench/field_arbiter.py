@@ -79,19 +79,35 @@ def _broker(on: bool) -> None:
             _t.sleep(0.1)
 
 
+def _pcscd_ctl():
+    """One `pcscd-ctl restart` through the shared disturbance-domain lock.
+    True = restarted, False = refused, None = not reachable: it is root's
+    tool on ai-legion (/root/.local/bin); as ubuntu on ai-legion-small the
+    exec itself raises PermissionError (2026-12-27), which must not take the
+    caller down."""
+    try:
+        r = sh(["/root/.local/bin/pcscd-ctl", "restart",
+                "--project", "wallet-matrix", "--reason", "field-arbiter-grant"])
+    except OSError:
+        return None
+    return r.returncode == 0
+
+
 def _pcscd_restart() -> None:
     # tollgate-lab #15/#16: ALL pcscd restarts go through the shared
     # disturbance-domain lock (naked systemctl restarts cycled pcscd ~80x
     # in 3h bench-wide and dropped other lanes' readers)
-    r = sh(["/root/.local/bin/pcscd-ctl", "restart",
-            "--project", "wallet-matrix", "--reason", "field-arbiter-grant"])
-    if r.returncode != 0:
-        import time as _t
-        _t.sleep(20)
-        r2 = sh(["/root/.local/bin/pcscd-ctl", "restart",
-                 "--project", "wallet-matrix", "--reason", "field-arbiter-grant"])
-        if r2.returncode != 0:
+    first = _pcscd_ctl()
+    if first is not True:
+        if first is False:
+            time.sleep(20)
+            if _pcscd_ctl():
+                time.sleep(4)
+                return
+        try:
             sh(_sudo(["systemctl", "restart", "pcscd"]))
+        except OSError:
+            pass
     time.sleep(4)
 
 

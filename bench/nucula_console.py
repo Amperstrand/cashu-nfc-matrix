@@ -30,10 +30,17 @@ Usage (CLI)::
 
 Labgrid: acquire ``nucula-c3`` (or ``ccid-nucula``) before opening the port;
 never run two of these against the board at once.
+
+Where the port is: the by-id path above on the bench host (ai-legion-small);
+on any other machine — a VM that acquired the place from the host's labgrid —
+any pyserial URL, from ``--port`` or ``NUCULA_CONSOLE_PORT``: the exporter
+serves the console as RFC2217 (``rfc2217://host:port``, host and port from
+``labgrid-client env``).  Opening it resets the chip either way.
 """
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 import time
@@ -47,6 +54,7 @@ BY_ID = (
     "/dev/serial/by-id/"
     "usb-Espressif_USB_JTAG_serial_debug_unit_90:DA:72:9A:50:18-if00"
 )
+ENV_PORT = "NUCULA_CONSOLE_PORT"
 PROMPT = b"nucula> "
 LOG_LINE = re.compile(rb"^[A-Z] \(\d+\) [A-Za-z0-9_.\-]+: ")
 
@@ -55,14 +63,20 @@ class ConsoleError(RuntimeError):
     pass
 
 
+def resolve_port(explicit: str | None = None) -> str:
+    """The argument, else $NUCULA_CONSOLE_PORT, else the bench host's by-id path.
+    A value with ``://`` is a pyserial URL (rfc2217:// through a labgrid exporter)."""
+    return explicit or os.environ.get(ENV_PORT) or BY_ID
+
+
 class NuculaConsole:
     """One open console session.  Use as a context manager."""
 
-    def __init__(self, port: str = BY_ID, baud: int = 115200, boot_timeout: float = 45.0, serial_factory=None):
+    def __init__(self, port: str | None = None, baud: int = 115200, boot_timeout: float = 45.0, serial_factory=None):
         if serial is None and serial_factory is None:
             raise ConsoleError("pyserial is not installed")
         self.serial_factory = serial_factory or serial.Serial  # tests inject a fake
-        self.port = port
+        self.port = resolve_port(port)
         self.baud = baud
         self.boot_timeout = boot_timeout
         self.ser: "serial.Serial | None" = None
@@ -71,9 +85,14 @@ class NuculaConsole:
 
     # -- lifecycle ---------------------------------------------------------
     def open(self) -> "NuculaConsole":
-        s = self.serial_factory()
-        s.port, s.baudrate = self.port, self.baud
-        s.timeout, s.write_timeout = 0.05, 2.0
+        if self.serial_factory is serial.Serial and "://" in self.port:
+            # a pyserial URL: only pyserial's own factory builds the handler for it,
+            # and the rfc2217 handler takes no write_timeout (pyserial 3.5)
+            s = serial.serial_for_url(self.port, baudrate=self.baud, timeout=0.05, do_not_open=True)
+        else:
+            s = self.serial_factory()
+            s.port, s.baudrate = self.port, self.baud
+            s.timeout, s.write_timeout = 0.05, 2.0
         s.dtr = False
         s.rts = False
         try:
@@ -264,7 +283,8 @@ def main() -> int:
     c.add_argument("--watch", type=float, default=0.0)
     c.add_argument("--timeout", type=float, default=20.0)
     c.set_defaults(_simple=None)
-    ap.add_argument("--port", default=BY_ID)
+    ap.add_argument("--port", default=None,
+                    help="by-id path or pyserial URL (default: $NUCULA_CONSOLE_PORT, else the bench path)")
     ap.add_argument("--log", default=None, help="append every byte seen to this file")
     ap.add_argument("--boot-timeout", type=float, default=45.0)
     a = ap.parse_args()

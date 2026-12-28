@@ -1,0 +1,16 @@
+# labgrid has no authentication. Allowlist for the instance on hp-tg01-01:
+#   sources: CI VM subnet '10.99.61.0/24' and ops hosts [192.168.13.208 192.168.13.221]
+#   targets: coordinator 192.168.13.146:20408, ACR relay 192.168.13.146:20410,
+#            and the ser2net ports labgrid picks at acquire time (32768-60999) on 192.168.13.146
+  ufw allow from 192.168.13.208 to 192.168.13.146 port 20408 proto tcp comment 'labgrid coordinator'
+  ufw allow from 192.168.13.208 to 192.168.13.146 port 20410 proto tcp comment 'labgrid ACR relay (read-only)'
+  ufw allow from 192.168.13.221 to 192.168.13.146 port 20408 proto tcp comment 'labgrid coordinator'
+  ufw allow from 192.168.13.221 to 192.168.13.146 port 20410 proto tcp comment 'labgrid ACR relay (read-only)'
+  ufw allow from 10.99.61.0/24 to 192.168.13.146 port 20408 proto tcp comment 'labgrid coordinator'
+  ufw allow from 10.99.61.0/24 to 192.168.13.146 port 20410 proto tcp comment 'labgrid ACR relay (read-only)'
+  ufw allow from 10.99.61.0/24 to 192.168.13.146 port 32768:60999 proto tcp comment 'labgrid ser2net (RFC2217 console)'
+  ufw allow from 192.168.13.208 to 192.168.13.146 port 20411 proto tcp comment 'labgrid serial relay (console)'
+  ufw allow from 192.168.13.221 to 192.168.13.146 port 20411 proto tcp comment 'labgrid serial relay (console)'
+  ufw allow from 10.99.61.0/24 to 192.168.13.146 port 20411 proto tcp comment 'labgrid serial relay (console)'
+#  default policy must be deny-incoming for an allowlist to mean anything: 'ufw status verbose' shows it;
+#  this script never changes the default.

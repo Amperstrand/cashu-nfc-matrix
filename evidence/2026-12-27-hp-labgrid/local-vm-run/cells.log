@@ -1,0 +1,54 @@
+=== [2026-12-27T12:08:35Z] acquire phone as 'cashu-nfc-matrix#309~est=2h~hp-labgrid' from hp-bench-vm via 10.0.2.2:20490 (flock before labgrid)
+acquired place phone
+User                                    Host         Place  Changed                   
+cashu-nfc-matrix#309~est=2h~hp-labgrid  hp-bench-vm  phone  2026-12-27 12:08:35.636947
+=== [2026-12-27T12:08:36Z] cell 1 (plain): suites/test_nucula_console_parse.py
+........                                                                 [100%]
+=============================== warnings summary ===============================
+../bench/lib/python3.13/site-packages/_pytest/cacheprovider.py:487
+  /opt/bench/lib/python3.13/site-packages/_pytest/cacheprovider.py:487: PytestCacheWarning: could not create cache path /opt/cashu-nfc-matrix/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/opt/cashu-nfc-matrix/pytest-cache-files-o4r1abjf'
+    config.cache.set("cache/nodeids", sorted(str(n) for n in self.cached_nodeids))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 1 warning in 0.82s
+cell1 rc=0
+=== [2026-12-27T12:08:37Z] cell 2 (pytest under tmux, --hil): suites/test_t6_nucula_wallet_console.py
+ERROR suites/test_t6_nucula_wallet_console.py::test_console_comes_up - Permis...
+ERROR suites/test_t6_nucula_wallet_console.py::test_selftests_pass - Permissi...
+ERROR suites/test_t6_nucula_wallet_console.py::test_crypto_benchmarks_recorded
+ERROR suites/test_t6_nucula_wallet_console.py::test_wallet_persistence_diagnostics_recorded
+ERROR suites/test_t6_nucula_wallet_console.py::test_geometry_verdict_recorded
+2 warnings, 5 errors in 0.09s
+cell2 rc=1
+=== [2026-12-27T12:08:40Z] cell 3: bench/nucula_acr_read.py — the board presents a URL, the ACR reads it
+Traceback (most recent call last):
+  File "/opt/bench/lib/python3.13/site-packages/serial/serialposix.py", line 322, in open
+    self.fd = os.open(self.portstr, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+              ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_90:DA:72:9A:50:18-if00'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/cashu-nfc-matrix/bench/nucula_console.py", line 99, in open
+    s.open()
+    ~~~~~~^^
+  File "/opt/bench/lib/python3.13/site-packages/serial/serialposix.py", line 325, in open
+    raise SerialException(msg.errno, "could not open port {}: {}".format(self._port, msg))
+serial.serialutil.SerialException: [Errno 2] could not open port /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_90:DA:72:9A:50:18-if00: [Errno 2] No such file or directory: '/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_90:DA:72:9A:50:18-if00'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/opt/cashu-nfc-matrix/bench/nucula_acr_read.py", line 134, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/opt/cashu-nfc-matrix/bench/nucula_acr_read.py", line 96, in main
+    con = NuculaConsole().open()
+  File "/opt/cashu-nfc-matrix/bench/nucula_console.py", line 101, in open
+    raise ConsoleError(f"cannot open {self.port}: {e}") from e
+nucula_console.ConsoleError: cannot open /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_90:DA:72:9A:50:18-if00: [Errno 2] could not open port /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_90:DA:72:9A:50:18-if00: [Errno 2] No such file or directory: '/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_90:DA:72:9A:50:18-if00'
+cell3 rc=1
+=== [2026-12-27T12:08:40Z] cells done; releasing phone
+released place phone
+RELEASED 2026-12-27T12:08:41Z

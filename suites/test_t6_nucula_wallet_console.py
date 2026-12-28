@@ -1,9 +1,11 @@
 """T6 — the nucula as a WALLET over its USB console (no reader in the field
 needed), and the geometry verdict, as evidence.
 
-What runs here needs only the board's USB-Serial/JTAG on the bench host and the
-``nucula-c3`` place; it never touches the phone's screen (the geometry probe
-reads the phone's logcat and dumpsys, nothing else).
+What runs here needs only the board's console and the ``nucula-c3`` place: on
+the bench host the USB-Serial/JTAG by-id path, elsewhere (a VM that acquired
+the place from the host's labgrid) the rfc2217 URL in NUCULA_CONSOLE_PORT; it
+never touches the phone's screen (the geometry probe reads the phone's logcat
+and dumpsys, nothing else).
 
     python3 -m pytest suites/test_t6_nucula_wallet_console.py --hil -v
 
@@ -18,13 +20,13 @@ import re
 import pytest
 
 from bench.nucula_console import NuculaConsole
-from suites.conftest import _need_hil, acquire_places, release_places
+from suites.conftest import NUCULA_PLACE, _need_hil, acquire_places, release_places
 
 
 @pytest.fixture(scope="module")
 def nucula(request, evidence_dir):
     _need_hil(request)
-    held = acquire_places(["nucula-c3"], why="nucula wallet console")
+    held = acquire_places([NUCULA_PLACE], why="nucula wallet console")
     con = NuculaConsole()
     con.open()
     yield con

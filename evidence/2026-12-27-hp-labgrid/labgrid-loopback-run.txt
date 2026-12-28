@@ -1,0 +1,65 @@
+# labgrid 26.0 on ai-legion-small, loopback, scratch names, bench flock held — 2026-12-27 12:03–12:05Z
+# A second, throw-away instance (127.0.0.1:20490, exporter hpspike-local) to prove the mechanics
+# with the generated config. ai-legion's canonical coordinator was never contacted.
+
+## instance.sh start (HP_LG_STATE=/tmp/opencode/nightshift/hp/state LG_ADDRESS=127.0.0.1 LG_COORD_PORT=20490 ACR_RELAY_PORT=20419)
+2026-12-27T12:03:28Z creating /tmp/opencode/nightshift/hp/state/venv (labgrid, pyscard)
+2026-12-27T12:03:37Z generating the exporter config and places from this machine's USB
+valid: labgrid's exporter parser accepts every group and resource class
+token:   phone/USBDevice (USBDevice): static presence token — advertised unconditionally, no driver binds to it
+token:   unclaimed-0483:374b/USBDevice ... (one line per unclaimed device: 076b:3021, 0bda:4852, 17ef:c955)
+found     s20-fe: SAMSUNG SAMSUNG_Android [04e8:6860 serial RF8NB01ZYAH], USB seat pci-0000:07:00.3-usb-0:2
+missing   nucula-c3: on the catalogue, not on ai-legion-small's USB (placeholder place)
+missing   acr1252u: on the catalogue, not on ai-legion-small's USB (placeholder place)
+2026-12-27T12:03:38Z started coordinator (tmux lg-hpspike-local:coordinator, log .../log/coordinator.log)
+2026-12-27T12:03:38Z started exporter    (tmux lg-hpspike-local:exporter,    log .../log/exporter.log)
+2026-12-27T12:03:38Z started relay       (tmux lg-hpspike-local:relay,       log .../log/relay.log)
+place acr1252: created      (placeholder, no match) PLACEHOLDER: acr1252u is not on ai-legion-small's USB — no match until detect.py runs again with it attached
+place nfc-bench: created    (placeholder, no match) PLACEHOLDER: acr1252u, nucula-c3 is not on ai-legion-small's USB ...
+place nucula-c3: created    (placeholder, no match)
+place phone: created
+place unclaimed-0483:374b / -076b-3021 / -0bda-4852 / -17ef-c955: created
+2026-12-27T12:05:22Z instance up: coordinator 127.0.0.1:20490, exporter hpspike-local at 127.0.0.1, ACR relay 127.0.0.1:20419
+
+## status
+resources:
+  hpspike-local/phone/USBDevice
+  hpspike-local/unclaimed-0483:374b/USBDevice
+  hpspike-local/unclaimed-076b-3021/USBDevice
+  hpspike-local/unclaimed-0bda-4852/USBDevice
+  hpspike-local/unclaimed-17ef:c955/USBDevice
+places: acr1252  nfc-bench  nucula-c3  phone  unclaimed-0483:374b  unclaimed-076b-3021  unclaimed-0bda-4852  unclaimed-17ef:c955
+who:
+  User  Host  Place  Changed
+
+## acquire under the bench flock, as a signed lease; env; busy; release  (11:58Z, same instance before the restart;
+## a scratch NetworkService acr1252 -> 127.0.0.1:20419 had been appended to stand in for the ACR relay)
+$ LG_USERNAME='cashu-nfc-matrix#309~est=2h~hpspike' flock /tmp/amperstrand-bench.lock -c "labgrid-client -x 127.0.0.1:20490 -p phone acquire; labgrid-client -x 127.0.0.1:20490 -p acr1252 acquire"
+acquired place phone
+acquired place acr1252
+$ labgrid-client -x 127.0.0.1:20490 who
+User                                 Host             Place    Changed
+cashu-nfc-matrix#309~est=2h~hpspike  ai-legion-small  acr1252  2026-12-27 12:58:36.791856
+cashu-nfc-matrix#309~est=2h~hpspike  ai-legion-small  phone    2026-12-27 12:58:36.462778
+$ labgrid-client -x 127.0.0.1:20490 -p acr1252 env
+targets:
+  acr1252:
+    resources:
+    - NetworkService:
+        address: 127.0.0.1
+        port: 20419
+        username: acr-relay
+$ LG_USERNAME=otherlane labgrid-client -x 127.0.0.1:20490 -p phone acquire
+labgrid-client: Error: Place phone is already acquired by ai-legion-small/cashu-nfc-matrix#309~est=2h~hpspike. To work simultaneously, cashu-nfc-matrix#309~est=2h~hpspike can execute 'labgrid-client -p phone allow ai-legion-small/otherlane' on ai-legion-small.
+$ flock /tmp/amperstrand-bench.lock -c "labgrid-client -x 127.0.0.1:20490 -p phone release; labgrid-client -x 127.0.0.1:20490 -p acr1252 release"
+released place phone
+released place acr1252
+
+## The finding that shaped the lease convention (11:57Z)
+With LG_USERNAME='Amperstrand/cashu-nfc-matrix#309~est=2h~hpspike' the acquire succeeded, and then EVERY client
+command on that coordinator failed:
+  labgrid-client who -> ValueError: too many values to unpack (expected 2)   (client.py: place.acquired.split("/"))
+  labgrid-client -p phone env, and even another user's acquire: the same traceback.
+labgrid 26.0 records the acquirer as "<hostname>/<LG_USERNAME>" and splits on "/". Recovered the two places
+through the coordinator's gRPC ReleasePlace call. Rule: the signed lease names the repo WITHOUT its owner:
+'cashu-nfc-matrix#309~est=2h~hp-labgrid'.

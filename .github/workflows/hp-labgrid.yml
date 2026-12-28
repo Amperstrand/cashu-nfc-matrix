@@ -1,0 +1,70 @@
+# hp-labgrid.yml — the nucula bench cells, run from an ephemeral VM of the machine that owns the boards.
+#
+# OWNER RULES (read before editing triggers)
+#   - CI on our hardware is manually approved AND manually triggered (owner,
+#     2026-12-04): workflow_dispatch ONLY. Never add push, pull_request,
+#     pull_request_target or schedule here.
+#   - No self-hosted runner is registered for this workflow (none exists on
+#     the HP). Until one does, a dispatch of this workflow QUEUES and never
+#     starts; it does not touch anything. The manual equivalent — the one the
+#     evidence of 2026-12-27 was taken with — is, on the machine itself:
+#
+#       tools/labgrid/instance.sh start
+#       tools/labgrid/run_cells.sh            # add --with-micronuts for the fourth cell
+#
+#   - A runner for this label would be an ordinary user on that machine (never
+#     root), in the kvm group, with tools/labgrid/instance.sh already running
+#     under a user service. Registering it is the owner's step, not a lane's.
+#
+# What the job does: exactly what the manual entry point does. The VM is
+# started by run_cells.sh on the runner's host; it reaches that host's own
+# labgrid instance, acquires the composite place under one signed lease, runs
+# the cells, and releases on every exit path.
+
+name: hp-labgrid
+
+on:
+  workflow_dispatch:
+    inputs:
+      place:
+        description: 'labgrid place of the host instance (nfc-bench = ACR1252 + nucula C3)'
+        required: false
+        default: 'nfc-bench'
+      with_micronuts:
+        description: 'also run the micronuts cell (rustup + build in the VM: slow)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  cells:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, Linux, X64, hp-labgrid]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: the instance is up (start it if this host was rebooted)
+        run: |
+          tools/labgrid/instance.sh start
+          tools/labgrid/instance.sh status
+          tools/labgrid/instance.sh check
+
+      - name: the cells, from one ephemeral VM
+        run: |
+          EXTRA=()
+          [ "${{ inputs.with_micronuts }}" = true ] && EXTRA+=(--with-micronuts)
+          tools/labgrid/run_cells.sh --place "${{ inputs.place }}" "${EXTRA[@]}"
+
+      - name: evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43621fa85 # v4
+        with:
+          name: hp-labgrid-evidence
+          path: evidence/2026-12-27-hp-labgrid/runs/
+          if-no-files-found: warn

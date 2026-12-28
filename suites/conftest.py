@@ -7,6 +7,9 @@ operator pass --hil explicitly.
 Bench discipline encoded here:
 - flock /tmp/amperstrand-bench.lock BEFORE labgrid acquire, never reversed
   (AB-BA protocol shared with every other lane on this host);
+- which coordinator is LG_COORDINATOR (default ai-legion:20408): a machine
+  that owns bench hardware runs its own labgrid instance, and the suites
+  run unchanged against it from a VM;
 - places are acquired per module and released on teardown;
 - a busy bench (place held by another lane) is a LOUD SKIP, not a failure;
 - the ACR1252 is READ-ONLY on this bench: the payer suite refuses it by
@@ -28,7 +31,16 @@ REPO = Path(__file__).parent.parent
 RESULTS_ROOT = REPO / "results"
 
 BENCH_LOCK = "/tmp/amperstrand-bench.lock"
-LABGRID = ["labgrid-client", "-x", "ai-legion:20408"]
+
+# Which labgrid: the bench coordinator, unless LG_COORDINATOR names another —
+# an ephemeral machine's own instance (docs/PER-HOST-LABGRID.md).  It is the
+# variable labgrid-client itself reads, so a runner sets it once.  Places keep
+# their names on every bench (NUCULA_PLACE overrides the console place).
+LG_COORDINATOR = os.environ.get("LG_COORDINATOR", "ai-legion:20408")
+LABGRID = ["labgrid-client", "-x", LG_COORDINATOR]
+NUCULA_PLACE = os.environ.get("NUCULA_PLACE", "nucula-c3")
+# who may hold one of our places when a module starts: our own lane's accounts
+SELF_HOLDS = [u for u in os.environ.get("LG_SELF_HOLDS", "ai-legion/root").split(",") if u]
 # The ACR1252 seat is `ref-acr1252` on ai-legion and `ref-acr1252-small` on
 # ai-legion-small (same coordinator): pick the bench with HIL_PLACE_ACR.
 PLACE_ACR = os.environ.get("HIL_PLACE_ACR", "ref-acr1252")
@@ -118,7 +130,7 @@ def acquire_places(names: list[str], why: str, timeout_s: float = 120.0):
                     # session) = fine: treat as present, do not re-acquire,
                     # do not release at teardown
                     show = sh(LABGRID + ["-p", name, "show"], timeout=30).stdout
-                    if "ai-legion/root" in show:
+                    if any(u in show for u in SELF_HOLDS):
                         held_self.append(name)
                         break
                 if not busy or time.monotonic() > deadline:

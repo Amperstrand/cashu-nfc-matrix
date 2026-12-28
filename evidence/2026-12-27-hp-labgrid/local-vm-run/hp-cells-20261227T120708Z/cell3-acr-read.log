@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/opt/bench/lib/python3.13/site-packages/serial/serialposix.py", line 322, in open
+    self.fd = os.open(self.portstr, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+              ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_90:DA:72:9A:50:18-if00'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/cashu-nfc-matrix/bench/nucula_console.py", line 99, in open
+    s.open()
+    ~~~~~~^^
+  File "/opt/bench/lib/python3.13/site-packages/serial/serialposix.py", line 325, in open
+    raise SerialException(msg.errno, "could not open port {}: {}".format(self._port, msg))
+serial.serialutil.SerialException: [Errno 2] could not open port /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_90:DA:72:9A:50:18-if00: [Errno 2] No such file or directory: '/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_90:DA:72:9A:50:18-if00'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/opt/cashu-nfc-matrix/bench/nucula_acr_read.py", line 134, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/opt/cashu-nfc-matrix/bench/nucula_acr_read.py", line 96, in main
+    con = NuculaConsole().open()
+  File "/opt/cashu-nfc-matrix/bench/nucula_console.py", line 101, in open
+    raise ConsoleError(f"cannot open {self.port}: {e}") from e
+nucula_console.ConsoleError: cannot open /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_90:DA:72:9A:50:18-if00: [Errno 2] could not open port /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_90:DA:72:9A:50:18-if00: [Errno 2] No such file or directory: '/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_90:DA:72:9A:50:18-if00'

@@ -6,6 +6,11 @@
      connect, SELECT NDEF app, CC, NLEN, NDEF; retried for --secs
   3. board: collect nfc/ndef/nci lines, `nfc stop`
 Prints both sides.  Exit 0 when the ACR read the presented URL.
+
+Where the two ends live is not this script's business: on the bench host the
+port is the by-id path and the reader is on the local pcscd; in an ephemeral
+VM that acquired the labgrid place, NUCULA_CONSOLE_PORT is the exporter's
+rfc2217:// URL and ACR_RELAY the host's read-only relay (bench/acr_backend.py).
 """
 from __future__ import annotations
 
@@ -15,37 +20,36 @@ import sys
 import threading
 import time
 
-from smartcard.scard import (SCARD_PROTOCOL_T0, SCARD_PROTOCOL_T1, SCARD_SCOPE_USER,  # noqa: E402
-                             SCARD_SHARE_SHARED, SCARD_S_SUCCESS, SCardConnect,
-                             SCardDisconnect, SCardEstablishContext, SCardListReaders,
-                             SCardReleaseContext, SCardStatus, SCardTransmit)
-
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+from acr_backend import (SCARD_PROTOCOL_T0, SCARD_PROTOCOL_T1, SCARD_SCOPE_USER,  # noqa: E402
+                         SCARD_SHARE_SHARED, SCARD_S_SUCCESS, get_backend)
 from nucula_console import NuculaConsole  # noqa: E402
 
 OUT = str(__import__("pathlib").Path(__file__).resolve().parents[1] / "evidence" / "acr-nucula")
 
 
 def acr_read(secs: float, log: list[str], t0: float) -> str | None:
-    _, ctx = SCardEstablishContext(SCARD_SCOPE_USER)
-    _, readers = SCardListReaders(ctx, [])
+    # pyscard on the bench host, or the host's read-only relay when ACR_RELAY is set
+    sc = get_backend()
+    _, ctx = sc.SCardEstablishContext(SCARD_SCOPE_USER)
+    _, readers = sc.SCardListReaders(ctx, [])
     name = [r for r in readers if "PICC" in r and "ACR" in r][0]
     deadline = time.monotonic() + secs
     ndef_hex = None
     while time.monotonic() < deadline and ndef_hex is None:
         h = None
         try:
-            hr, h, p = SCardConnect(ctx, name, SCARD_SHARE_SHARED, SCARD_PROTOCOL_T0 | SCARD_PROTOCOL_T1)
+            hr, h, p = sc.SCardConnect(ctx, name, SCARD_SHARE_SHARED, SCARD_PROTOCOL_T0 | SCARD_PROTOCOL_T1)
             if hr != SCARD_S_SUCCESS:
                 log.append(f"{time.monotonic()-t0:5.1f}s connect hr={hr}")
                 time.sleep(1.0)
                 continue
-            atr = bytes(SCardStatus(h)[4] or []).hex(" ")
+            atr = bytes(sc.SCardStatus(h)[4] or []).hex(" ")
             log.append(f"{time.monotonic()-t0:5.1f}s connected ATR={atr}")
 
             def x(a, le=None):
                 t = time.monotonic()
-                hr, r = SCardTransmit(h, p, a)
+                hr, r = sc.SCardTransmit(h, p, a)
                 r = bytes(r or [])
                 log.append(f"{time.monotonic()-t0:5.1f}s   {bytes(a).hex()} -> hr={hr} {r.hex()} ({time.monotonic()-t:.2f}s)")
                 return hr, r
@@ -75,10 +79,10 @@ def acr_read(secs: float, log: list[str], t0: float) -> str | None:
         finally:
             if h is not None:
                 try:
-                    SCardDisconnect(h, 0)
+                    sc.SCardDisconnect(h, 0)
                 except Exception:  # noqa: BLE001
                     pass
-    SCardReleaseContext(ctx)
+    sc.SCardReleaseContext(ctx)
     return ndef_hex
 
 

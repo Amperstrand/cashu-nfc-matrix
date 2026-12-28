@@ -1,0 +1,3 @@
+boot_s=13
+provision_s=73
+cells_rc=0

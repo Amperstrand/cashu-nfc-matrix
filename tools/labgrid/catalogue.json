@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "_comment": "Hardware catalogue of the bench devices a labgrid exporter may serve. One row per device kind: how to recognise it on USB, what role it has, which labgrid resource(s) it becomes and which places it feeds. A device that is on a host's USB but has no row here is exported as `unclaimed-<vid>-<pid>` (visible, not usable). A row whose device is not on the host is a placeholder place with no match. tools/labgrid/detect.py reads this file; never hand-edit the exporter YAML it emits. 'relay': 'console' marks a row whose NetworkService is the TCP serial relay (tools/labgrid/serial_relay.py); a row may instead say \"resource\": \"USBSerialPort\" to let labgrid serve it with ser2net (RFC2217).",
+  "ignore": [
+    {
+      "vid": "1d6b",
+      "_comment": "Linux Foundation root hubs (1d6b:0001/0002/0003)"
+    },
+    {
+      "class": "09",
+      "_comment": "USB hubs"
+    }
+  ],
+  "devices": [
+    {
+      "key": "nucula-c3",
+      "match": {
+        "vid": "303a",
+        "pid": "1001",
+        "serial": "90:DA:72:9A:50:18"
+      },
+      "role": "esp32-console",
+      "group": "nucula-c3",
+      "resource": "NetworkService",
+      "resource_params": {
+        "username": "nucula-console",
+        "speed": 115200
+      },
+      "places": {
+        "nucula-c3": "Amperstrand nucula C3 (ESP32-C3 + PN7160): USB-Serial/JTAG console, served by the read-write TCP serial relay tools/labgrid/serial_relay.py (pyserial socket:// on the client). OPENING THE PORT RESETS THE CHIP (rst:0x15 USB_UART_CHIP_RESET) - on connect, as on the bench host",
+        "nfc-bench": "ACR1252U and nucula C3 on one host: board presents, reader reads"
+      },
+      "relay": "console"
+    },
+    {
+      "key": "acr1252u",
+      "match": {
+        "vid": "072f",
+        "pid": "223b"
+      },
+      "role": "nfc-reader",
+      "group": "acr1252",
+      "resource": "NetworkService",
+      "resource_params": {
+        "username": "acr-relay",
+        "port": "${ACR_RELAY_PORT}"
+      },
+      "places": {
+        "acr1252": "ACS ACR1252U Dual Reader (PICC slot). READ-ONLY APDU relay (tools/labgrid/acr_relay.py); never write to the reader's own emulated memory (CE-write wedge class)",
+        "nfc-bench": "ACR1252U and nucula C3 on one host: board presents, reader reads"
+      }
+    },
+    {
+      "key": "s20-fe",
+      "match": {
+        "vid": "04e8",
+        "pid": "6860"
+      },
+      "role": "phone",
+      "group": "phone",
+      "resource": "USBDevice",
+      "places": {
+        "phone": "Samsung Galaxy S20 FE (adb RF8NB01ZYAH over USB). Acquire-gate token only (static presence): no driver binds to it here; adb runs on the exporter host"
+      }
+    }
+  ]
+}

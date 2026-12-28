@@ -1,0 +1,33 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+metadata: {'Python': '3.12.3', 'Platform': 'Linux-7.0.0-44-generic-x86_64-with-glibc2.39', 'Packages': {'pytest': '7.4.4', 'pluggy': '1.6.0'}, 'Plugins': {'rerunfailures': '16.4', 'anyio': '4.13.0', 'timeout': '2.4.0', 'labgrid': '26.0', 'metadata': '3.1.1', 'json-report': '1.5.0', 'allure-pytest': '2.16.0', 'cov': '7.1.0', 'html': '4.2.0', 'asyncio': '0.21.2'}}
+rootdir: /storage/src/cashu-nfc-matrix
+configfile: pytest.ini
+plugins: rerunfailures-16.4, anyio-4.13.0, timeout-2.4.0, labgrid-26.0, metadata-3.1.1, json-report-1.5.0, allure-pytest-2.16.0, cov-7.1.0, html-4.2.0, asyncio-0.21.2
+timeout: 600.0s
+timeout method: signal
+timeout func_only: False
+asyncio: mode=Mode.STRICT
+collecting ... collected 4 items
+
+suites/test_t1_cashu_me_driver.py::test_launch_and_focus PASSED          [ 25%]
+suites/test_t1_cashu_me_driver.py::test_balance_positive FAILED          [ 50%]
+suites/test_t1_cashu_me_driver.py::test_request_lifecycle PASSED         [ 75%]
+suites/test_t1_cashu_me_driver.py::test_needs_amount_state PASSED        [100%]
+
+=================================== FAILURES ===================================
+____________________________ test_balance_positive _____________________________
+
+cashu_me = <drivers.cashu_me.CashuMeDriver object at 0x70532bca1bb0>
+
+    def test_balance_positive(cashu_me):
+        bal = cashu_me.balance_sats()
+>       assert bal > 0, f"bench wallet drained: {bal}"
+E       AssertionError: bench wallet drained: 0
+E       assert 0 > 0
+
+suites/test_t1_cashu_me_driver.py:15: AssertionError
+=========================== short test summary info ============================
+FAILED suites/test_t1_cashu_me_driver.py::test_balance_positive - AssertionEr...
+==================== 1 failed, 3 passed in 78.97s (0:01:18) ====================

@@ -1,0 +1,5 @@
+64-sat token (374 chars): result screen net=63, balance 20 -> 83 (delta 63)
+32-sat token (372 chars): result screen net=31, balance 83 -> 114 (delta 31)
+16-sat token (226 chars): result screen net=15, balance 114 -> 129 (delta 15)
+8-sat token (226 chars): result screen net=7, balance 129 -> 136 (delta 7)
+final by mint: {'Testnut mint': 136}

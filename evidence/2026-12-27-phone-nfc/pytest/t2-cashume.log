@@ -1,0 +1,113 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+metadata: {'Python': '3.12.3', 'Platform': 'Linux-7.0.0-44-generic-x86_64-with-glibc2.39', 'Packages': {'pytest': '7.4.4', 'pluggy': '1.6.0'}, 'Plugins': {'rerunfailures': '16.4', 'anyio': '4.13.0', 'timeout': '2.4.0', 'labgrid': '26.0', 'metadata': '3.1.1', 'json-report': '1.5.0', 'allure-pytest': '2.16.0', 'cov': '7.1.0', 'html': '4.2.0', 'asyncio': '0.21.2'}}
+rootdir: /storage/src/cashu-nfc-matrix
+configfile: pytest.ini
+plugins: rerunfailures-16.4, anyio-4.13.0, timeout-2.4.0, labgrid-26.0, metadata-3.1.1, json-report-1.5.0, allure-pytest-2.16.0, cov-7.1.0, html-4.2.0, asyncio-0.21.2
+timeout: 600.0s
+timeout method: signal
+timeout func_only: False
+asyncio: mode=Mode.STRICT
+collecting ... collected 5 items / 2 deselected / 3 selected
+
+suites/test_t2_tap_read.py::test_cashu_me_request_over_acr[21] FAILED    [ 33%]
+suites/test_t2_tap_read.py::test_cashu_me_request_over_acr[64] FAILED    [ 66%]
+suites/test_t2_tap_read.py::test_unarmed_e104_absent RERUN               [100%]
+suites/test_t2_tap_read.py::test_unarmed_e104_absent RERUN               [100%]
+suites/test_t2_tap_read.py::test_unarmed_e104_absent FAILED              [100%]
+
+=================================== FAILURES ===================================
+______________________ test_cashu_me_request_over_acr[21] ______________________
+
+cashu_me = <drivers.cashu_me.CashuMeDriver object at 0x7d918a411bb0>
+acr_place = 'ACS ACR1252'
+evidence_dir = PosixPath('/storage/src/cashu-nfc-matrix/results/hil-20261227-082128')
+amount = 21
+
+    @pytest.mark.parametrize("amount", [21, 64])
+    @pytest.mark.skipif(__import__("bench.geometry", fromlist=["geometry"]).phone_at() not in ("unknown", "acr-stack"),
+                        reason="legacy ACR cell: phone not declared at acr-stack")
+    def test_cashu_me_request_over_acr(cashu_me, acr_place, evidence_dir, amount):
+        st = cashu_me.create_request(amount)
+        assert "Ask the sender" in st, f"not armed: {st!r}"
+        res = _probe_with_retries("ACR1252")
+        (evidence_dir / f"t2-cashu-me-{amount}.json").write_text(
+            __import__("json").dumps(res, indent=1)
+        )
+        assert res.get("select_aid_sw") == "9000"
+>       assert res["cc"] == CC_PINNED, f"CC drifted: {res['cc']}"
+E       AssertionError: CC drifted: 001720010000ff0406e10401000000
+E       assert '001720010000...6e10401000000' == '000f20003b00...6e10470ff0000'
+E         - 000f20003b00340406e10470ff0000
+E         + 001720010000ff0406e10401000000
+
+suites/test_t2_tap_read.py:53: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+[field] granted -> acr (owner=acr acr_in_pcscd=True nucula_in_pcscd=False)
+______________________ test_cashu_me_request_over_acr[64] ______________________
+
+cashu_me = <drivers.cashu_me.CashuMeDriver object at 0x7d918a411bb0>
+acr_place = 'ACS ACR1252'
+evidence_dir = PosixPath('/storage/src/cashu-nfc-matrix/results/hil-20261227-082128')
+amount = 64
+
+    @pytest.mark.parametrize("amount", [21, 64])
+    @pytest.mark.skipif(__import__("bench.geometry", fromlist=["geometry"]).phone_at() not in ("unknown", "acr-stack"),
+                        reason="legacy ACR cell: phone not declared at acr-stack")
+    def test_cashu_me_request_over_acr(cashu_me, acr_place, evidence_dir, amount):
+        st = cashu_me.create_request(amount)
+        assert "Ask the sender" in st, f"not armed: {st!r}"
+        res = _probe_with_retries("ACR1252")
+        (evidence_dir / f"t2-cashu-me-{amount}.json").write_text(
+            __import__("json").dumps(res, indent=1)
+        )
+        assert res.get("select_aid_sw") == "9000"
+>       assert res["cc"] == CC_PINNED, f"CC drifted: {res['cc']}"
+E       AssertionError: CC drifted: 001720010000ff0406e10401000000
+E       assert '001720010000...6e10401000000' == '000f20003b00...6e10470ff0000'
+E         - 000f20003b00340406e10470ff0000
+E         + 001720010000ff0406e10401000000
+
+suites/test_t2_tap_read.py:53: AssertionError
+___________________________ test_unarmed_e104_absent ___________________________
+
+cashu_me = <drivers.cashu_me.CashuMeDriver object at 0x7d918a411bb0>
+acr_place = 'ACS ACR1252'
+
+    @pytest.mark.flaky(reruns=2, reruns_delay=45)
+    def test_unarmed_e104_absent(cashu_me, acr_place):
+        """E104 must 6A82 with no armed request (receiver truthfulness).
+    
+        Disarms by LEAVING the request screen (BACK), not by killing the app:
+        the HCE service stays bound and answers SELECT NDEF, so the probe can
+        never hang. Force-stop+early-probe = nobody answers the SELECT = the
+        watchdog kill wedges the ACR's IFD until a pcscd restart (bench fact).
+        """
+        import time
+    
+        from drivers import ui
+    
+        st = cashu_me.create_request(12)
+        assert "Ask the sender" in st, f"not armed: {st!r}"
+        ui.adb(cashu_me.serial, "shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(2.0)
+        assert not cashu_me.is_armed(), "still advertising after leaving request screen"
+        res = _probe_with_retries("ACR1252", tries=3)
+        assert res.get("select_aid_sw") == "9000"
+>       assert res.get("select_ndef_sw") == "6a82", (
+            f"E104 answered without armed request: {res.get('select_ndef_sw')}"
+        )
+E       AssertionError: E104 answered without armed request: 9000
+E       assert '9000' == '6a82'
+E         - 6a82
+E         + 9000
+
+suites/test_t2_tap_read.py:81: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+[field] granted -> quiet (owner=quiet acr_in_pcscd=True nucula_in_pcscd=False)
+=========================== short test summary info ============================
+FAILED suites/test_t2_tap_read.py::test_cashu_me_request_over_acr[21] - Asser...
+FAILED suites/test_t2_tap_read.py::test_cashu_me_request_over_acr[64] - Asser...
+FAILED suites/test_t2_tap_read.py::test_unarmed_e104_absent - AssertionError:...
+============= 3 failed, 2 deselected, 2 rerun in 304.87s (0:05:04) =============

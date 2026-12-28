@@ -260,6 +260,31 @@ class CashuMeDriver:
         ui.tap_text(self.serial, "Continue", timeout=10)
         time.sleep(4)
 
+    # ---------- payer side over NFC (phone reads a request from a tag) ----------
+
+    def open_send_tap(self) -> None:
+        """Wallet home -> Send sheet -> Tap: the 'Contactless' screen ("Hold
+        the phone near an NFC payment tag.") with NFC reader mode ON.
+        Verified on cashu.me 1.0, 2026-12-27 (dumpsys nfc mEnableReader: true).
+        What the app does once a NUT-18 tag is read is NOT yet verified on the
+        bench (see pay_request_over_nfc)."""
+        self.go_home()
+        ui.tap_text(self.serial, "Send", timeout=10)
+        ui.wait_for(self.serial, text="Address, invoice, or Cashu Request", timeout=10)
+        self.tap_button_above("Tap")
+        ui.wait_for(self.serial, text="Contactless", timeout=15)
+        for _ in range(10):
+            if "mEnableReader: true" in ui.adb(self.serial, "shell", "dumpsys", "nfc"):
+                return
+            time.sleep(0.5)
+        raise DriverError("Contactless screen is up but reader mode is off")
+
+    def pay_request_over_nfc(self, timeout_s: float = 60.0) -> dict:
+        """With the Contactless screen up and a NUT-18 tag in the field: watch
+        the screen through to a result. NOT verified: the nucula board sat in
+        nobody's field on 2026-12-27, so the screens after the read are unknown."""
+        raise NotImplementedError("cashu.me Send->Tap payment: not yet observed on the bench")
+
     # ---------- WalletOps conformance ----------
     id = "cashu_me"
 
@@ -322,6 +347,35 @@ class CashuMeDriver:
         if r.returncode != 0:
             raise DriverError(f"mint failed: {r.stdout[-150:]}")
         return open(out).read().strip()
+
+    def receive_token(self, token: str, timeout_s: float = 40.0) -> int:
+        """Redeem a cashuA/B token typed into the Receive sheet (no NFC).
+
+        Verified on cashu.me 1.0, 2026-12-27: the sheet's token field takes the
+        string via `input text` (517-535 chars arrived intact, measured with a
+        dummy first; AGENTS.md's ~400-char truncation did not reproduce on
+        ai-legion-small), the app shows a "Receive Ecash" confirmation (amount,
+        fee, mint), then "Payment received". The caller verifies the amount by
+        balance delta. Returns the net sats shown on the result screen."""
+        self.open_receive_sheet()
+        e = ui.find(ui.dump(self.serial), cls="EditText")
+        if e is None:
+            raise DriverError("receive sheet token field not found")
+        ui.tap_node(self.serial, e)
+        time.sleep(0.6)
+        ui.adb(self.serial, "shell", "input", "text", token.replace(" ", "%s"))
+        ui.wait_for(self.serial, text="Receive Ecash", timeout=timeout_s)
+        ui.wait_for(self.serial, text="Mint", timeout=10)
+        btn = ui.wait_for(self.serial, text="Receive", timeout=10)  # exact: the button, not the title
+        ui.tap_node(self.serial, btn)
+        ui.wait_for(self.serial, contains="Payment received", timeout=timeout_s)
+        time.sleep(1.0)
+        txt = ui.screen_text(self.serial)
+        net = max(int(m.replace(",", "")) for m in re.findall(r"₿([\d,]+)", txt))
+        ui.tap_text(self.serial, "Done", timeout=10)
+        time.sleep(1.5)
+        self.go_home()
+        return net
 
     # ---------- wallet lifecycle ----------
 

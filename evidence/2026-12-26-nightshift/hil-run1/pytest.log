@@ -1,0 +1,26 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+metadata: {'Python': '3.12.3', 'Platform': 'Linux-7.0.0-44-generic-x86_64-with-glibc2.39', 'Packages': {'pytest': '7.4.4', 'pluggy': '1.6.0'}, 'Plugins': {'rerunfailures': '16.4', 'anyio': '4.13.0', 'timeout': '2.4.0', 'labgrid': '26.0', 'metadata': '3.1.1', 'json-report': '1.5.0', 'allure-pytest': '2.16.0', 'cov': '7.1.0', 'html': '4.2.0', 'asyncio': '0.21.2'}}
+rootdir: /storage/src/cashu-nfc-matrix
+configfile: pytest.ini
+plugins: rerunfailures-16.4, anyio-4.13.0, timeout-2.4.0, labgrid-26.0, metadata-3.1.1, json-report-1.5.0, allure-pytest-2.16.0, cov-7.1.0, html-4.2.0, asyncio-0.21.2
+timeout: 600.0s
+timeout method: signal
+timeout func_only: False
+asyncio: mode=Mode.STRICT
+collecting ... collected 10 items
+
+suites/test_t6_nucula_wallet_console.py::test_console_comes_up PASSED    [ 10%]
+suites/test_t6_nucula_wallet_console.py::test_selftests_pass PASSED      [ 20%]
+suites/test_t6_nucula_wallet_console.py::test_crypto_benchmarks_recorded PASSED [ 30%]
+suites/test_t6_nucula_wallet_console.py::test_wallet_persistence_diagnostics_recorded PASSED [ 40%]
+suites/test_t6_nucula_wallet_console.py::test_geometry_verdict_recorded PASSED [ 50%]
+suites/test_t7_nucula_wallet_cashu.py::test_mint_add_list_remove SKIPPED [ 60%]
+suites/test_t7_nucula_wallet_cashu.py::test_invoice_claim_and_balance SKIPPED [ 70%]
+suites/test_t7_nucula_wallet_cashu.py::test_receive_host_token SKIPPED   [ 80%]
+suites/test_t7_nucula_wallet_cashu.py::test_stickup_drains_into_v4_tokens SKIPPED [ 90%]
+suites/test_t7_nucula_wallet_cashu.py::test_mint_remove_restores_state SKIPPED [100%]
+
+=================== 5 passed, 5 skipped in 101.66s (0:01:41) ===================
+EXIT=0

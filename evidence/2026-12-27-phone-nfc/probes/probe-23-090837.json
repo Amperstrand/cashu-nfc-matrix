@@ -1,0 +1,41 @@
+{
+ "started_utc": "2026-12-27T09:08:37Z",
+ "phone": {
+  "adb_state": "device",
+  "nfc_state": "on",
+  "nfc_screen_state": "ON_UNLOCKED",
+  "keyguard_showing": "false",
+  "keyguard_secure": "true",
+  "lock_credential": "Pin",
+  "sleep_is_safe": "no"
+ },
+ "board": {
+  "status": {
+   "wifi": "connected",
+   "nfc": "off",
+   "heap": "123560 bytes free",
+   "unit": "sat (default)",
+   "mints": "2/3",
+   "[0] http": "//192.168.13.221:3338",
+   "active": "017bc604aaa08e9b58804bdd552286f15d75ebdaa3d1bccc2a52fc7406b4040fda (sat, 32 keys)",
+   "keysets": "3",
+   "proofs": "0",
+   "[1] https": "//testnut.cashu.space"
+  },
+  "present": "error: NFC not available",
+  "stop": "nfc stopped"
+ },
+ "nucula_log": [
+  "I (5508) nfc: PN7160 ready"
+ ],
+ "phone_logcat": [],
+ "acr_atrs": [
+  "3b 83 80 01 80 77 80 75"
+ ],
+ "acr_error": "",
+ "verdict": {
+  "reader_in_field": false,
+  "coupled_to": "none",
+  "one_line": "no reader activated the nucula tag in 30s: the board sits in nobody's field"
+ }
+}

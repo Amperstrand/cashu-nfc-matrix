@@ -18,7 +18,7 @@ emit a live grid of tested/works/blocked per cell. Axes:
 | `cashu.me` (S20 HCE) | request-presenting wallet; accepts token write-back | PROVEN paid by BOTH readers |
 | `numo` (S20 HCE) | PoS request presenter | probed (ACR); payer leg = same code path |
 | `minibits` / `enuts` | phone wallets | blocked (Terms egress) / inventory |
-| `nucula-wallet-fw` | nucula C3 running the WALLET image (presents like a tag, pays as wallet) | NOT YET on this bench session — flash path exists (phone-hil harness); the m5stick/nucula-wallet combos wait on it |
+| `nucula-wallet-fw` | nucula C3 running the WALLET image (presents like a tag, pays as wallet) | console driven 2026-12-26 (session #309, `bench/nucula_console.py`): self-tests PASSED, crypto cost measured; **geometry: board in nobody's field** (`bench/nucula_geometry_probe.py`) — see `docs/NIGHTSHIFT-RUNBOOK.md` |
 | `acr1252-as-tag` | ACR PICC emulation | FORBIDDEN (wedge class) — not a matrix cell |
 
 ## The grid (cells = payment round-trip results; updated per run)
@@ -27,7 +27,7 @@ emit a live grid of tested/works/blocked per cell. Axes:
 |---|---|---|---|
 | `acr1252` | **PASS** (T5[ACR1252], 2026-10-22) | probe-only | planned |
 | `nucula-pn7160` | **PASS** (T5[Nucula CCID], 2026-10-22; needs flush geometry) | probe-only | planned |
-| `m5stick-mfrc522` | planned (needs reader recovery) | planned | planned |
+| `m5stick-mfrc522` | planned (needs reader recovery; stick not on the bench host 2026-12-26) | planned | planned |
 
 ## How the suite fills the grid
 

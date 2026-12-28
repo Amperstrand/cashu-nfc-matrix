@@ -1,0 +1,34 @@
+{
+ "started_utc": "2026-12-26T22:29:41Z",
+ "phone": {
+  "adb_state": "device",
+  "nfc_state": "on",
+  "nfc_screen_state": "ON_LOCKED",
+  "keyguard_showing": "true",
+  "keyguard_secure": "true",
+  "lock_credential": "Pin",
+  "sleep_is_safe": "no"
+ },
+ "board": {
+  "status": {
+   "wifi": "disconnected",
+   "nfc": "idle",
+   "heap": "158804 bytes free",
+   "unit": "sat (default)",
+   "mints": "0/3"
+  },
+  "present": "presenting URL via NFC (41 bytes, 120s): https://example.com/?p=nucula-geometry-probe",
+  "stop": "nfc stopped"
+ },
+ "nucula_log": [],
+ "phone_logcat": [],
+ "acr_atrs": [
+  "3b 81 80 01 80 80"
+ ],
+ "acr_error": "",
+ "verdict": {
+  "reader_in_field": false,
+  "coupled_to": "unknown",
+  "one_line": "no reader activated the nucula tag in 45s: the board sits in nobody's field"
+ }
+}

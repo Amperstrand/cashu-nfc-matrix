@@ -1,0 +1,99 @@
+Build:Feb  7 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0xd (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40383d8a
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd5820,len:0x1588
+load:0x403cbf10,len:0xc44
+load:0x403ce710,len:0x3000
+entry 0x403cbf1a
+I (24) boot: ESP-IDF v5.5.5-dirty 2nd stage bootloader
+I (24) boot: compile time Dec 26 2026 23:31:27
+I (24) boot: chip revision: v0.4
+I (25) boot: efuse block revision: v1.3
+I (25) boot.esp32c3: SPI Speed      : 80MHz
+I (25) boot.esp32c3: SPI Mode       : DIO
+I (25) boot.esp32c3: SPI Flash Size : 4MB
+I (25) boot: Enabling RNG early entropy source...
+I (25) boot: Partition Table:
+I (25) boot: ## Label            Usage          Type ST Offset   Length
+I (26) boot:  0 nvs              WiFi data        01 02 00009000 00026000
+I (26) boot:  1 phy_init         RF data          01 01 0002f000 00001000
+I (26) boot:  2 factory          factory app      00 00 00030000 001d0000
+I (26) boot:  3 coredump         Unknown data     01 03 003f0000 00010000
+I (27) boot: End of partition table
+I (27) esp_image: segment 0: paddr=00030020 vaddr=3c0d0020 size=46004h (286724) map
+I (72) esp_image: segment 1: paddr=0007602c vaddr=3fc94200 size=03144h ( 12612) load
+I (75) esp_image: segment 2: paddr=00079178 vaddr=40380000 size=06ea0h ( 28320) load
+I (80) esp_image: segment 3: paddr=00080020 vaddr=42000020 size=c3f34h (802612) map
+I (206) esp_image: segment 4: paddr=00143f5c vaddr=40386ea0 size=0d208h ( 53768) load
+I (216) esp_image: segment 5: paddr=0015116c vaddr=50000000 size=00020h (    32) load
+I (222) boot: Loaded app from partition at offset 0x30000
+I (222) boot: Disabling RNG early entropy source...
+I (233) esp_core_dump_flash: Init core dump to flash
+I (233) esp_core_dump_flash: Found partition 'coredump' @ 3f0000 65536 bytes
+I (243) esp_core_dump_flash: Core dump data checksum is correct
+I (243) esp_core_dump_flash: Found core dump 13860 bytes in flash @ 0x3f0000
+W (267) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+E (306) wifi:sta is connecting, return error
+W (2239) wallet: [0] loaded 0 proofs from NVS
+E (2532) esp-tls-mbedtls: esp_tls session context cannot be NULL
+
+nucula> status
+wifi:    connected
+nfc:     off
+heap:    119948 bytes free
+unit:    sat (default)
+mints:   2/3
+[0] http://192.168.13.221:3338
+    active:  0022e025867793d1 (sat, 8 keys)
+    keysets: 1
+    proofs:  0
+[1] https://testnut.cashu.space
+    active:  013d5b4d13ec4f3c8bddcaeab070975ef231a58f4a1035045f63f9039b4e26d080 (msat, 32 keys)
+    active:  010eca897fd3b9d496c4ef28de870727ef616cb0a05404035c65cf5cc6fa879504 (usd, 32 keys)
+    active:  017bc604aaa08e9b58804bdd552286f15d75ebdaa3d1bccc2a52fc7406b4040fda (sat, 32 keys)
+    keysets: 3
+    proofs:  0
+nucula> log i
+log level 'i' set for *
+nucula> balance
+no proofs
+nucula> mint list
+[0] http://192.168.13.221:3338  (1 keysets, 0 sat)
+[1] https://testnut.cashu.space  (3 keysets, 0 sat)
+2/3 slots used
+nucula> nfc request 21
+error: NFC not available
+nucula> I (4210) esp-x509-crt-bundle: Certificate validated
+I (4993) http: GET https://testnut.cashu.space/v1/keysets -> 200 in 2443 ms (383 B, heap 124732, largest 110592)
+I (5077) http: GET https://testnut.cashu.space/v1/keys -> 200 in 80 ms (7823 B, heap 117044, largest 94208)
+I (5093) wallet: loaded 3 keyset(s) from https://testnut.cashu.space (total 3 after merge)
+I (5094) wallet:   keyset 013d5b4d13ec4f3c8bddcaeab070975ef231a58f4a1035045f63f9039b4e26d080 unit=msat active=1 keys=32 fee=100
+I (5095) wallet:   keyset 010eca897fd3b9d496c4ef28de870727ef616cb0a05404035c65cf5cc6fa879504 unit=usd active=1 keys=32 fee=100
+I (5097) wallet:   keyset 017bc604aaa08e9b58804bdd552286f15d75ebdaa3d1bccc2a52fc7406b4040fda unit=sat active=1 keys=32 fee=100
+W (5099) i2c.master: Please check pull-up resistances whether be connected properly. Otherwise unexpected behavior would happen. For more detailed information, please read docs
+W (5101) display: display disconnected: OLED power off
+I (5102) keypad: PCF8574 keypad ready (addr=0x20)
+I (5103) keypad: keypad task started
+I (5214) nci: PN7160 HW reset done (IRQ=0)
+I (5215) nci: CORE_RESET
+I (5257) nci: CORE_RESET_NTF ok
+I (5258) nci: CORE_INIT
+I (5292) nci: CORE_INIT ok
+I (5293) nci: configure settings
+W (5296) nci: chip RATS defaults: TB1=0x40 TC1=0x00 (firmware sends TB1=0x80)
+I (5323) nci: settings ok
+I (5324) nci: configure card-emulation mode
+I (5336) nci: card-emu mode ok
+I (5336) nci: start discovery
+I (5343) nci: listening for NFC readers
+I (5343) nfc: PN7160 ready
+I (5346) main_task: Returned from app_main()
+nfc stopped
+nucula> balance
+no proofs
+nucula> wstat
+saves=0 fails=0 last=FAIL err=0x0 blob=0 proofs_loaded=0 load_fails=0
+nvs entries: used=421 free=4367 total=4788
+nucula> 

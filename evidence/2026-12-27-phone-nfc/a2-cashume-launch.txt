@@ -1,0 +1,17 @@
+before: cashu.me disabled? True
+resolve-activity: 'priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false\ncom.cashu.me/.App.MainActivity\n'
+driver launch(): OK; focus = Window{89a29f6 u0 com.cashu.me/com.cashu.me.App.MainActivity}
+after: cashu.me disabled? False
+focus = Window{89a29f6 u0 com.cashu.me/com.cashu.me.App.MainActivity}
+state = home
+--- screen text ---
+No Activity Yet
+Your recent payments will show up here.
+Testnut mint
+₿0
+ 
+Receive
+Send
+Wallet
+History
+Mints

@@ -29,6 +29,17 @@ RESULTS_ROOT = REPO / "results"
 
 BENCH_LOCK = "/tmp/amperstrand-bench.lock"
 LABGRID = ["labgrid-client", "-x", "ai-legion:20408"]
+# The ACR1252 seat is `ref-acr1252` on ai-legion and `ref-acr1252-small` on
+# ai-legion-small (same coordinator): pick the bench with HIL_PLACE_ACR.
+PLACE_ACR = os.environ.get("HIL_PLACE_ACR", "ref-acr1252")
+# The two boltcard HCE apps answer the NDEF AID too; they are kept DISABLED on
+# the bench phones (AppChooser conflict, bench/PROTOCOL.md).
+BOLT_HCE_PKGS = ("com.amperstrand.boltcard.hce", "dev.boltcard.hce")
+
+
+def _disabled_pkgs(serial: str) -> set[str]:
+    out = sh(["adb", "-s", serial, "shell", "pm", "list", "packages", "-d"], timeout=30).stdout
+    return {ln.split("package:", 1)[1].strip() for ln in out.splitlines() if "package:" in ln}
 
 
 def sh(cmd: list[str], timeout: float = 60) -> subprocess.CompletedProcess:
@@ -165,12 +176,17 @@ def phone_place(request):
     held = acquire_places(["phone-s20"], why="phone driving")
     from drivers import ui
 
-    for pkg in ("com.amperstrand.boltcard.hce", "dev.boltcard.hce"):
+    found_disabled = _disabled_pkgs(ui.DEFAULT_SERIAL)
+    for pkg in BOLT_HCE_PKGS:
         sh(["adb", "-s", ui.DEFAULT_SERIAL, "shell", "pm", "disable-user",
             "--user", "0", pkg])
     yield ui.DEFAULT_SERIAL
-    for pkg in ("com.amperstrand.boltcard.hce", "dev.boltcard.hce"):
-        sh(["adb", "-s", ui.DEFAULT_SERIAL, "shell", "pm", "enable", pkg])
+    # Restore the state we FOUND. Until 2026-12-27 this re-enabled both
+    # unconditionally, re-creating the NDEF-AID AppChooser conflict on the
+    # bench that keeps them disabled (nightshift 2026-12-26 RESULTS, follow-up 4).
+    for pkg in BOLT_HCE_PKGS:
+        if pkg not in found_disabled:
+            sh(["adb", "-s", ui.DEFAULT_SERIAL, "shell", "pm", "enable", pkg])
     release_places(held)
 
 
@@ -180,7 +196,7 @@ def acr_place(request):
     owns the RF field (nucula broker stopped — its PN7160 parks, idle+deaf).
     Heals a wedged ACR IFD with one pcscd restart."""
     _need_hil(request)
-    held = acquire_places(["ref-acr1252"], why="ACR field read")
+    held = acquire_places([PLACE_ACR], why="ACR field read")
     from bench.field_arbiter import grant
 
     grant("acr")

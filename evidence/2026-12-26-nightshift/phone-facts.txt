@@ -1,0 +1,51 @@
+# S20 FE (SM-G780F, RF8NB01ZYAH) read-only facts, 2026-12-26T22:37:33Z
+TP1A.220624.014.G780FXXSOFYJ1
+13
+    inet 192.168.13.152/24 brd 192.168.13.255 scope global wlan0
+State: on
+Screen State: ON_LOCKED
+      showing=true
+      secure=true
+    Last changed: 2026-11-11 13:22:14 (c2da99e6e01d1928)
+    Quality: 0
+    CredentialType: Pin
+--- third-party packages (D = in the disabled list)
+  com.amperstrand.benchrelay
+D com.amperstrand.boltcard.hce
+D com.cashu.me
+D com.electricdreams.numo
+  com.facebook.katana
+D com.google.android.apps.docs
+  com.google.android.apps.photos
+  com.google.android.apps.youtube.music
+  com.google.android.contactkeys
+  com.google.android.safetycore
+  com.google.android.verifier
+  com.google.android.videos
+  com.lightningnfcapp
+  com.linkedin.android
+D com.microsoft.office.officehubrow
+D com.microsoft.office.outlook
+D com.minibits_wallet
+  com.samsung.android.app.notes
+  com.samsung.android.app.tips
+  com.samsung.android.app.watchmanager
+  com.samsung.android.oneconnect
+  com.samsung.android.spay
+  com.samsung.android.voc
+  com.samsung.sree
+  com.sec.android.app.popupcalculator
+  com.sec.android.app.sbrowser
+  com.sec.android.app.shealth
+D com.sec.android.app.voicenote
+D com.sec.android.easyMover
+D com.spotify.music
+D dev.boltcard.hce
+--- versions
+Failed to write while dumping service package: Broken pipe
+com.cashu.me     versionName=1.0
+com.minibits_wallet     versionName=0.4.5
+Failed to write while dumping service package: Broken pipe
+com.electricdreams.numo     versionName=1.9
+Failed to write while dumping service package: Broken pipe
+com.android.chrome     versionName=159.0.8154.109

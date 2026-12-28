@@ -1,0 +1,328 @@
+{
+ "cell": "nfc url",
+ "url": "https://example.com/?p=nightshift-dry",
+ "started_utc": "2026-12-27T07:51:56Z",
+ "focus_before": "Window{322cf10 u0 com.cashu.me/com.cashu.me.App.MainActivity}",
+ "nfc_ready_wait_s": 3.2,
+ "board_status": {
+  "wifi": "connected",
+  "nfc": "idle",
+  "heap": "125204 bytes free",
+  "unit": "sat (default)",
+  "mints": "2/3",
+  "[0] http": "//192.168.13.221:3338",
+  "active": "017bc604aaa08e9b58804bdd552286f15d75ebdaa3d1bccc2a52fc7406b4040fda (sat, 32 keys)",
+  "keysets": "3",
+  "proofs": "0",
+  "[1] https": "//testnut.cashu.space"
+ },
+ "marks_s": {},
+ "focus_after": "Window{322cf10 u0 com.cashu.me/com.cashu.me.App.MainActivity}",
+ "screen_after": "RECENT\nEcash received\nNow\n+\u20bf7\nEcash received\nNow\n+\u20bf15\nEcash received\n1 min ago\n+\u20bf31\nEcash received\n+\u20bf63\nTestnut mint\n\u20bf136\n\u00a0\nReceive\nSend\nWallet\nHistory\nMints",
+ "console_lines": [
+  [
+   0.033,
+   "nfc url https://example.com/?p=nightshift-dry"
+  ],
+  [
+   0.033,
+   "I (6662) ndef: NDEF raw message set: 34 bytes (1 record(s))"
+  ],
+  [
+   0.033,
+   "presenting URL via NFC (34 bytes, 120s): https://example.com/?p=nightshift-dry"
+  ],
+  [
+   0.033,
+   "nfc url https://example.com/?p=nightshift-dry"
+  ],
+  [
+   0.033,
+   "I (6662) ndef: NDEF raw message set: 34 bytes (1 record(s))"
+  ],
+  [
+   0.033,
+   "presenting URL via NFC (34 bytes, 120s): https://example.com/?p=nightshift-dry"
+  ],
+  [
+   27.436,
+   "nucula> nfc stop"
+  ],
+  [
+   27.436,
+   "nfc stopped"
+  ]
+ ],
+ "nfc_stop": "",
+ "phone_logcat": [
+  [
+   -1.37,
+   "12-27 08:52:02.365 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   -1.365,
+   "12-27 08:52:02.371 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   -1.363,
+   "12-27 08:52:02.374 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   -1.358,
+   "12-27 08:52:02.378 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   -1.357,
+   "12-27 08:52:02.380 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   -1.355,
+   "12-27 08:52:02.381 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   -1.355,
+   "12-27 08:52:02.383 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   -1.352,
+   "12-27 08:52:02.385 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   -1.346,
+   "12-27 08:52:02.387 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   3.661,
+   "12-27 08:52:07.397 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   3.666,
+   "12-27 08:52:07.402 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   3.667,
+   "12-27 08:52:07.404 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   3.671,
+   "12-27 08:52:07.408 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   3.673,
+   "12-27 08:52:07.410 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   3.675,
+   "12-27 08:52:07.412 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   3.676,
+   "12-27 08:52:07.414 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   3.679,
+   "12-27 08:52:07.416 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   3.679,
+   "12-27 08:52:07.417 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   8.694,
+   "12-27 08:52:12.429 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   8.699,
+   "12-27 08:52:12.435 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   8.7,
+   "12-27 08:52:12.437 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   8.706,
+   "12-27 08:52:12.442 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   8.706,
+   "12-27 08:52:12.443 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   8.707,
+   "12-27 08:52:12.445 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   8.71,
+   "12-27 08:52:12.447 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   8.712,
+   "12-27 08:52:12.449 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   8.713,
+   "12-27 08:52:12.450 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   13.725,
+   "12-27 08:52:17.461 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   13.729,
+   "12-27 08:52:17.465 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   13.731,
+   "12-27 08:52:17.467 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   13.735,
+   "12-27 08:52:17.472 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   13.737,
+   "12-27 08:52:17.474 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   13.738,
+   "12-27 08:52:17.475 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   13.74,
+   "12-27 08:52:17.477 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   13.742,
+   "12-27 08:52:17.479 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   13.743,
+   "12-27 08:52:17.480 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   18.755,
+   "12-27 08:52:22.490 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   18.759,
+   "12-27 08:52:22.495 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   18.76,
+   "12-27 08:52:22.496 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   18.763,
+   "12-27 08:52:22.500 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   18.765,
+   "12-27 08:52:22.502 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   18.767,
+   "12-27 08:52:22.503 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   18.769,
+   "12-27 08:52:22.505 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   18.77,
+   "12-27 08:52:22.506 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   18.77,
+   "12-27 08:52:22.507 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   23.781,
+   "12-27 08:52:27.517 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   23.787,
+   "12-27 08:52:27.524 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   23.788,
+   "12-27 08:52:27.525 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   23.792,
+   "12-27 08:52:27.529 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   23.793,
+   "12-27 08:52:27.530 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   23.794,
+   "12-27 08:52:27.531 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   23.796,
+   "12-27 08:52:27.533 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   23.799,
+   "12-27 08:52:27.536 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   23.799,
+   "12-27 08:52:27.537 I/cdk     (20790): get_melt_quotes;"
+  ],
+  [
+   26.415,
+   "12-27 08:52:30.152 I/AccessibilityNodeInfoDumper(29363): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1c428; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(204, 2026 - 376, 2044); packageName: com.cashu.me; className: and"
+  ],
+  [
+   26.442,
+   "12-27 08:52:30.178 I/AccessibilityNodeInfoDumper(29363): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@17a0c; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(468, 2022 - 612, 2166); packageName: com.cashu.me; className: and"
+  ],
+  [
+   26.442,
+   "12-27 08:52:30.178 I/AccessibilityNodeInfoDumper(29363): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@17b23; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(836, 2022 - 980, 2166); packageName: com.cashu.me; className: and"
+  ],
+  [
+   26.46,
+   "12-27 08:52:30.185 D/WindowManager( 1167): rotationForOrientation, orientationSource=ActivityRecord{8899013 u0 com.cashu.me/.App.MainActivity} t1997}"
+  ],
+  [
+   28.81,
+   "12-27 08:52:32.546 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   28.815,
+   "12-27 08:52:32.552 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Sat"
+  ],
+  [
+   28.816,
+   "12-27 08:52:32.553 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Sat)"
+  ],
+  [
+   28.823,
+   "12-27 08:52:32.558 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Sat)"
+  ],
+  [
+   28.824,
+   "12-27 08:52:32.560 I/cdk     (20790): get_wallet; mint_url=MintUrl(\"https://testnut.cashu.space\") unit=Usd"
+  ],
+  [
+   28.824,
+   "12-27 08:52:32.561 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Incoming) unit=Some(Usd)"
+  ],
+  [
+   28.825,
+   "12-27 08:52:32.563 I/cdk     (20790): list_transactions; mint_url=Some(MintUrl(\"https://testnut.cashu.space\")) direction=Some(Outgoing) unit=Some(Usd)"
+  ],
+  [
+   28.828,
+   "12-27 08:52:32.565 I/cdk     (20790): get_unissued_mint_quotes;"
+  ],
+  [
+   28.829,
+   "12-27 08:52:32.567 I/cdk     (20790): get_melt_quotes;"
+  ]
+ ],
+ "focus_after_back": "Window{f6eaec8 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}"
+}

@@ -5,6 +5,12 @@ Read with `AGENTS.md`, `docs/geometry.md` and `bench/PROTOCOL.md`.
 
 ## 1. Facts measured that night (no hands at the bench)
 
+> **Read with the date.** Since 2026-12-27 11:33Z the **ACR1252 and the nucula C3 are
+> on the HP's USB** (host `hp-tg01-01`), on the HP's own labgrid once `ci/hp-labgrid`
+> lands (Amperstrand/conwrt-bench#229; `AGENTS.md`, "Two benches since 2026-12-27").
+> The rows below say "on ai-legion-small" because that is where the board and the reader
+> were that night.
+
 | what | fact | evidence |
 |---|---|---|
 | nucula C3 console | USB-Serial/JTAG **on ai-legion-small**: `/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_90:DA:72:9A:50:18-if00`; opening it resets the chip once; prompt after ~15 s (the firmware's WiFi wait); usable offline | `evidence/.../nucula-boot-console.log` |
@@ -26,13 +32,19 @@ Read with `AGENTS.md`, `docs/geometry.md` and `bench/PROTOCOL.md`.
 
 ## 3. Preflight for the next window (hands needed for step 3)
 
+**Two benches since 2026-12-27** (`AGENTS.md`, "Two benches"): the phone is on
+ai-legion-small's seat of the ai-legion coordinator; the nucula C3 and the ACR1252 are
+on the HP, on the HP's labgrid. Every command below takes its coordinator from
+`LG_COORDINATOR` — the bench it runs on — as `ci/hp-labgrid` lands it. Until that merge
+there is only the ai-legion coordinator, and its places `nucula-c3`, `ccid-nucula` and
+`ref-acr1252-small` are phantoms with a HARDWARE MOVED comment: **never acquire them.**
+
 ```bash
-ops-checkin check && ops-checkin start "phone x nucula NFC/Cashu" --place phone-s20 --place nucula-c3 --place ref-acr1252-small --est 5h
+ops-checkin check && ops-checkin start "phone x nucula NFC/Cashu" --place phone-s20 --place nucula-c3 --est 5h
 flock /tmp/amperstrand-bench.lock true                                   # flock BEFORE labgrid, never after
 export LG_USERNAME='<repo>#<issue>~est=5h~<slug>'                        # the hold is signed with the SESSION issue
-labgrid-client -x 192.168.13.208:20408 -p phone-s20 acquire
-labgrid-client -x 192.168.13.208:20408 -p nucula-c3 acquire            # ccid-nucula cannot be held at the same time: one resource
-labgrid-client -x 192.168.13.208:20408 -p ref-acr1252-small acquire
+LG_COORDINATOR=192.168.13.208:20408 labgrid-client -p phone-s20 acquire # the ai-legion coordinator: the phone
+labgrid-client -p nucula-c3 acquire                                     # run on the HP: LG_COORDINATOR there is its coordinator
 ```
 
 3. **Unlock the phone by hand** (the owner types the PIN) and **lay the nucula board on the phone's coil** — phone face-up on a non-metal surface, board's PN7160 antenna area centred on the upper back of the phone (`docs/geometry.md`). Then let the probe say whether it couples — it is the arbiter, not the eye:
